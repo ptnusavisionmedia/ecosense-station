@@ -74,7 +74,7 @@ function Shell() {
         </header>
         <div key={loc.pathname} className="mx-auto grid w-full max-w-[1200px] animate-in gap-4 p-4 duration-200 fade-in-0 md:p-6">
           {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
-          {!ready && !error ? <Loading>Menghubungkan…</Loading> : <Outlet />}
+          {!ready && !error ? <div aria-busy="true" aria-label="Memuat" className="grid gap-4"><div className="h-72 animate-pulse rounded-xl bg-muted/60" /><div className="h-40 animate-pulse rounded-xl bg-muted/40" /></div> : <Outlet />}
         </div>
       </SidebarInset>
       <CommandMenu />

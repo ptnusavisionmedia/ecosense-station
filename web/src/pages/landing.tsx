@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Reveal, useScrollFx, useSpy } from "@/hooks/use-scroll-fx"
 import { ArrowRight, Bell, Check, CloudFog, Cpu, Database, Download, Droplets, FlaskConical, Gauge, LayoutDashboard, Minus, Send, Thermometer, Waves } from "lucide-react"
 import { Link } from "react-router"
+import { Backdrop } from "@/components/backdrop"
 import { Brand } from "@/components/brand"
 import { LinkButton } from "@/components/link-button"
 import { Mascot, moodOf } from "@/components/mascot"
@@ -51,7 +52,7 @@ function Heading({ id, title, sub }: { id: string; title: string; sub: string })
 
 function Cell({ title, text, children, className, delay = 0 }: { title: string; text: string; children: ReactNode; className?: string; delay?: number }) {
   return (
-    <Reveal as="article" delay={delay} className={cn("flex min-h-[420px] flex-col justify-between gap-8 bg-background p-6 transition-colors duration-200 hover:bg-[#0c0d0e]", className)}>
+    <Reveal as="article" delay={delay} className={cn("flex min-h-[420px] flex-col justify-between gap-8 bg-background/70 p-6 backdrop-blur-sm transition-colors duration-200 hover:bg-background/90", className)}>
       <div className="flex flex-1 flex-col justify-center">{children}</div>
       <p className="max-w-[46ch] text-[15px] leading-relaxed text-muted-foreground"><strong className="font-[510] text-foreground">{title}</strong> {text}</p>
     </Reveal>
@@ -197,8 +198,8 @@ export default function LandingPage() {
   const { root, lift } = useScrollFx()
   const spy = useSpy(["coba", "cara-kerja", "akses", "tanya-jawab"])
   return (
-    <div ref={root} className="dark min-h-svh overflow-x-clip bg-background text-foreground [color-scheme:dark]">
-      <div aria-hidden="true" className="scroll-bar pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 bg-[var(--rv-water)]" />
+    <div ref={root} className="dark relative isolate min-h-svh overflow-x-clip bg-background text-foreground [color-scheme:dark]">
+      <Backdrop fixed />
       <header className="sticky top-0 z-40 border-b border-transparent bg-transparent backdrop-blur-0 transition-[background-color,border-color,backdrop-filter] duration-300 [[data-scrolled]_&]:border-white/[0.08] [[data-scrolled]_&]:bg-[#0b0b0b]/80 [[data-scrolled]_&]:backdrop-blur-[20px]">
         <div className={cn(WRAP, "flex h-16 items-center justify-between gap-4 md:h-[72px]")}>
           <Brand />
@@ -213,7 +214,7 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <main>
+      <main className="relative z-10">
         <section className={cn(WRAP, "pt-20 md:pt-36")}>
           <h1 className="hero-in max-w-[21ch] text-[40px] leading-[1.04] md:text-[56px]">Tahu kondisi waduk tanpa datang ke lokasi</h1>
           <p style={{ animationDelay: "90ms" }} className="hero-in mt-5 max-w-[44ch] text-[17px] leading-relaxed text-muted-foreground">EcoSense memantau tinggi dan kualitas air, lalu mengabari Anda saat ada yang tidak wajar.</p>
@@ -272,7 +273,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t py-10">
+      <footer className="border-t bg-background/60 py-10 backdrop-blur-sm">
         <div className={cn(WRAP, "flex flex-wrap items-center justify-between gap-6 text-[13px] text-muted-foreground")}>
           <Brand />
           <nav aria-label="Kaki halaman" className="flex flex-wrap gap-x-6">{[["/app/statistik", "Statistik"], ["/masuk", "Masuk"], ["/daftar", "Daftar"]].map(([to, l]) => <Link key={to} to={to} className="inline-flex min-h-10 items-center transition-colors hover:text-foreground">{l}</Link>)}</nav>
