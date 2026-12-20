@@ -57,5 +57,5 @@ Sumber: `rive/tirta/scene.rml`. Pratinjau: `rive rive/tirta`. Contoh semua suasa
 | `mood` (0-5) | menyapa, senang, waspada, meluap, keruh, tidur |
 | `sentuh` (trigger) | Terpicu saat Tirta diklik, lalu ia melompat |
 
-Terbitkan (perlu `rive login`): `rive rive/tirta --publish`, lalu salin `rive/tirta/build/tirta.riv` ke `web/public/mascot/tirta.riv`. Selama berkas itu belum ada, situs memakai gambar SVG.
+Terbitkan (perlu `rive login`): `rive rive/tirta --publish`, lalu salin `rive/tirta/build/tirta.riv` ke `web/public/mascot/tirta.riv`. Situs memakai gambar SVG selama memuat atau jika berkas gagal dimuat. Paket Rive saat ini menampilkan layar pembuka Rive sekitar 2 detik; hilang jika workspace ditingkatkan lalu berkas diterbitkan ulang.
 MCP editor Rive: `http://127.0.0.1:9791/mcp`, aktif selama aplikasi Rive terbuka.
