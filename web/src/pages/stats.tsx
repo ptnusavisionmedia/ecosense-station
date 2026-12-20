@@ -81,7 +81,7 @@ export function StatsPage() {
             <Card><CardHeader><CardTitle>pH</CardTitle></CardHeader><CardContent><DailyChart days={days} series={PH} digits={2} height={180} label="Grafik pH harian" /></CardContent></Card>
             <Card><CardHeader><CardTitle>Kekeruhan</CardTitle></CardHeader><CardContent><DailyChart days={days} series={TURB} unit="NTU" digits={0} height={180} label="Grafik kekeruhan harian" /></CardContent></Card>
           </div>
-          <div><Button variant="outline" size="sm" onClick={() => setTable((t) => !t)} aria-expanded={table}>{table ? "Sembunyikan tabel" : "Tampilkan tabel"}</Button></div>
+          <div><Button variant="outline" className="h-10" onClick={() => setTable((t) => !t)} aria-expanded={table}>{table ? "Sembunyikan tabel" : "Tampilkan tabel"}</Button></div>
           {table && (
             <div className="max-h-96 overflow-auto rounded-lg border bg-card" tabIndex={0}>
               <Table>

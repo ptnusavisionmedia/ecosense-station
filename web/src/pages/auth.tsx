@@ -73,14 +73,14 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
             {register ? "Akun terdaftar membuka monitoring langsung, riwayat, peringatan, dan notifikasi Telegram." : "Masuk untuk monitoring langsung dan fitur akun."}
           </p>
         </div>
-        <form onSubmit={submit} className="grid gap-4" noValidate={false}>
+        <form onSubmit={submit} className="grid gap-4" noValidate>
           <div className="grid gap-1.5">
             <Label htmlFor="email">Email</Label>
             <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" autoComplete={register ? "new-password" : "current-password"} value={pass} onChange={(e) => setPass(e.target.value)} minLength={register ? 8 : undefined} required />
+            <Input id="password" type="password" autoComplete={register ? "new-password" : "current-password"} value={pass} onChange={(e) => setPass(e.target.value)} required />
             {register && <p className="text-xs text-muted-foreground">Minimal 8 karakter.</p>}
           </div>
           {register && (

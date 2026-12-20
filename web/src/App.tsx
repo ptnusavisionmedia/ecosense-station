@@ -41,7 +41,7 @@ function HoverPill() {
   const m = buildModel(cfg, r, null, true)
   const p = pctOf(m)
   return (
-    <div role="status" className="fixed left-1/2 top-3 z-50 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full bg-foreground py-1.5 pl-4 pr-1.5 text-sm font-semibold text-background shadow-lg">
+    <div role="status" className="fixed bottom-4 left-1/2 z-50 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-3 rounded-full border border-border bg-popover py-1.5 pl-4 pr-1.5 text-sm font-medium text-popover-foreground shadow-2xl">
       <span>{fmtFull(r.t)} · {p === null ? "—" : `${fmt(p, 0)}%`} · {levelState(m, true).text}</span>
       <Button size="sm" variant="secondary" className="rounded-full" onClick={() => setHoverT(null)}>Tutup</Button>
     </div>
@@ -59,7 +59,7 @@ function Shell() {
       <AppSidebar />
       <SidebarInset>
         <header className="flex flex-wrap items-center gap-3 px-4 pt-4 md:px-6">
-          <SidebarTrigger className="md:hidden" aria-label="Buka menu" />
+          <SidebarTrigger className="size-10 md:hidden" aria-label="Buka menu" />
           <h1 className="text-2xl font-bold">{title}</h1>
           <p className="text-muted-foreground max-sm:hidden">{sub}</p>
           {role !== "guest" && <LiveBadge className="ml-auto md:hidden" />}
@@ -88,7 +88,7 @@ function AppRoutes() {
   )
 }
 
-const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={<Loading>Memuat grafik…</Loading>}>{children}</Suspense>
+const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={<div className="grid gap-4" aria-busy="true" aria-label="Memuat grafik"><div className="h-20 animate-pulse rounded-xl bg-muted" /><div className="h-64 animate-pulse rounded-xl bg-muted" /></div>}>{children}</Suspense>
 
 export default function App() {
   return (

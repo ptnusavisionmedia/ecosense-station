@@ -50,49 +50,56 @@ const FAQ = [
 export default function LandingPage() {
   return (
     <div className="min-h-svh bg-background">
-      <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
           <Brand />
           <nav aria-label="Bagian halaman" className="hidden gap-6 text-sm text-muted-foreground md:flex">
-            <a href="#fitur" className="hover:text-foreground">Fitur</a>
-            <a href="#cara-kerja" className="hover:text-foreground">Cara kerja</a>
-            <a href="#akses" className="hover:text-foreground">Akses</a>
-            <a href="#tanya-jawab" className="hover:text-foreground">Tanya jawab</a>
+            <a href="#fitur" className="inline-flex min-h-10 items-center rounded-md px-2 transition-colors hover:text-foreground">Fitur</a>
+            <a href="#cara-kerja" className="inline-flex min-h-10 items-center rounded-md px-2 transition-colors hover:text-foreground">Cara kerja</a>
+            <a href="#akses" className="inline-flex min-h-10 items-center rounded-md px-2 transition-colors hover:text-foreground">Akses</a>
+            <a href="#tanya-jawab" className="inline-flex min-h-10 items-center rounded-md px-2 transition-colors hover:text-foreground">Tanya jawab</a>
           </nav>
           <div className="flex items-center gap-2">
-            <LinkButton to="/masuk" variant="ghost" className="h-9">Masuk</LinkButton>
-            <LinkButton to="/daftar" className="h-9">Daftar</LinkButton>
+            <LinkButton to="/masuk" variant="ghost" className="h-10">Masuk</LinkButton>
+            <LinkButton to="/daftar" className="h-10 rounded-full px-4">Daftar</LinkButton>
           </div>
         </div>
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-20">
+        <section className="relative isolate overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-40 -z-10 h-[520px] bg-[radial-gradient(ellipse_at_top,rgba(94,106,210,0.28),transparent_60%)]" />
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-24">
           <div className="grid gap-6">
-            <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-5xl">Tahu kondisi waduk Anda tanpa datang ke lokasi.</h1>
+            <Link to="/app/statistik" className="inline-flex w-fit min-h-9 items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
+              <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">Baru</span>
+              Statistik harian tanpa login
+            </Link>
+            <h1 className="text-5xl font-semibold leading-[1.05] tracking-[-0.035em] md:text-6xl">Tahu kondisi waduk Anda tanpa datang ke lokasi.</h1>
             <p className="max-w-prose text-lg text-muted-foreground">
               EcoSense Station memantau tinggi air, kualitas air, debit, suhu, dan kelembapan, lalu menampilkannya langsung dan mengabari Anda lewat Telegram saat ada yang tidak wajar.
             </p>
             <div className="flex flex-wrap gap-3">
-              <LinkButton to="/daftar" className="h-11 px-5 text-base">Buat akun</LinkButton>
-              <LinkButton to="/masuk" variant="outline" className="h-11 px-5 text-base">Masuk</LinkButton>
+              <LinkButton to="/daftar" className="h-11 rounded-full px-5 text-base">Buat akun</LinkButton>
+              <LinkButton to="/masuk" variant="outline" className="h-11 rounded-full px-5 text-base">Masuk</LinkButton>
             </div>
             <p className="text-sm text-muted-foreground">
               Hanya ingin melihat ringkasannya?{" "}
-              <Link to="/app/statistik" className="font-medium text-foreground underline underline-offset-4">Lihat statistik tanpa login</Link>
+              <Link to="/app/statistik" className="inline-flex min-h-10 items-center font-medium text-foreground underline underline-offset-4">Lihat statistik tanpa login</Link>
             </p>
           </div>
           <DemoReservoir />
+        </div>
         </section>
 
-        <section id="fitur" className="border-y bg-muted/40 py-16" aria-labelledby="h-param">
+        <section id="fitur" className="border-y border-border bg-muted/30 py-20" aria-labelledby="h-param">
           <div className="mx-auto max-w-6xl px-4 md:px-6">
-            <h2 id="h-param" className="text-3xl font-bold tracking-tight">Enam hal yang dipantau</h2>
+            <h2 id="h-param" className="text-4xl font-semibold tracking-[-0.03em]">Enam hal yang dipantau</h2>
             <p className="mt-2 max-w-prose text-muted-foreground">Semuanya dari satu perangkat di waduk, dibaca bersamaan.</p>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {PARAMS.map(({ icon: Icon, name, text }) => (
                 <li key={name}>
-                  <Card className="h-full">
+                  <Card className="h-full bg-card/60 ring-border transition-colors hover:bg-card">
                     <CardHeader>
                       <Icon className="size-6 text-primary" aria-hidden="true" />
                       <CardTitle className="mt-2">{name}</CardTitle>
@@ -106,7 +113,7 @@ export default function LandingPage() {
         </section>
 
         <section id="cara-kerja" className="mx-auto max-w-6xl px-4 py-16 md:px-6" aria-labelledby="h-cara">
-          <h2 id="h-cara" className="text-3xl font-bold tracking-tight">Cara kerja</h2>
+          <h2 id="h-cara" className="text-4xl font-semibold tracking-[-0.03em]">Cara kerja</h2>
           <ol className="mt-8 grid gap-6 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <li key={s.title} className="grid gap-2">
@@ -118,9 +125,9 @@ export default function LandingPage() {
           </ol>
         </section>
 
-        <section className="border-y bg-muted/40 py-16" aria-labelledby="h-fitur">
+        <section className="border-y border-border bg-muted/30 py-20" aria-labelledby="h-fitur">
           <div className="mx-auto max-w-6xl px-4 md:px-6">
-            <h2 id="h-fitur" className="text-3xl font-bold tracking-tight">Dirancang agar mudah dibaca</h2>
+            <h2 id="h-fitur" className="text-4xl font-semibold tracking-[-0.03em]">Dirancang agar mudah dibaca</h2>
             <div className="mt-8 grid gap-4 md:grid-cols-2">
               {FEATURES.map((f) => (
                 <Card key={f.title}>
@@ -135,7 +142,7 @@ export default function LandingPage() {
         </section>
 
         <section id="akses" className="mx-auto max-w-6xl px-4 py-16 md:px-6" aria-labelledby="h-akses">
-          <h2 id="h-akses" className="text-3xl font-bold tracking-tight">Siapa bisa melihat apa</h2>
+          <h2 id="h-akses" className="text-4xl font-semibold tracking-[-0.03em]">Siapa bisa melihat apa</h2>
           <p className="mt-2 max-w-prose text-muted-foreground">Data pemantauan hanya untuk akun terdaftar. Tamu tetap bisa melihat statistik harian.</p>
           <div className="mt-8 overflow-x-auto rounded-xl border bg-card">
             <Table>
@@ -163,9 +170,9 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="tanya-jawab" className="border-t bg-muted/40 py-16" aria-labelledby="h-faq">
+        <section id="tanya-jawab" className="border-t border-border bg-muted/30 py-20" aria-labelledby="h-faq">
           <div className="mx-auto max-w-3xl px-4 md:px-6">
-            <h2 id="h-faq" className="text-3xl font-bold tracking-tight">Tanya jawab</h2>
+            <h2 id="h-faq" className="text-4xl font-semibold tracking-[-0.03em]">Tanya jawab</h2>
             <Accordion className="mt-6">
               {FAQ.map(([q, a], i) => (
                 <AccordionItem key={q} value={`q${i}`}>
@@ -178,11 +185,11 @@ export default function LandingPage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-16 text-center md:px-6">
-          <h2 className="text-3xl font-bold tracking-tight">Mulai pantau waduk Anda</h2>
+          <h2 className="text-4xl font-semibold tracking-[-0.03em]">Mulai pantau waduk Anda</h2>
           <p className="mx-auto mt-2 max-w-prose text-muted-foreground">Daftar dengan email, konfirmasi, lalu monitoring langsung terbuka.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <LinkButton to="/daftar" className="h-11 px-5 text-base">Buat akun</LinkButton>
-            <LinkButton to="/app/statistik" variant="outline" className="h-11 px-5 text-base">Lihat statistik</LinkButton>
+            <LinkButton to="/daftar" className="h-11 rounded-full px-5 text-base">Buat akun</LinkButton>
+            <LinkButton to="/app/statistik" variant="outline" className="h-11 rounded-full px-5 text-base">Lihat statistik</LinkButton>
           </div>
         </section>
       </main>
@@ -191,9 +198,9 @@ export default function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-sm text-muted-foreground md:px-6">
           <Brand />
           <nav aria-label="Tautan" className="flex gap-4">
-            <Link to="/masuk" className="hover:text-foreground">Masuk</Link>
-            <Link to="/daftar" className="hover:text-foreground">Daftar</Link>
-            <Link to="/app/statistik" className="hover:text-foreground">Statistik</Link>
+            <Link to="/masuk" className="inline-flex min-h-10 items-center hover:text-foreground">Masuk</Link>
+            <Link to="/daftar" className="inline-flex min-h-10 items-center hover:text-foreground">Daftar</Link>
+            <Link to="/app/statistik" className="inline-flex min-h-10 items-center hover:text-foreground">Statistik</Link>
           </nav>
         </div>
       </footer>
