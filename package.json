@@ -1,0 +1,9 @@
+{
+  "name": "ecosense-station",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test supabase/tests/",
+    "web": "python -m http.server 5173 --directory web"
+  }
+}

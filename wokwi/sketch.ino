@@ -1,20 +1,20 @@
 /*
-  EcoSense Station — Wokwi simulation build (WiFi + MQTT)
+  EcoSense Station — Wokwi simulation build (WiFi + HTTPS ke Supabase)
 
   Versi untuk SIMULASI di wokwi.com saja. Berbeda dari
   ../firmware/esp32-wifi/esp32-wifi.ino (yang untuk perangkat ESP32 fisik):
-    - WIFI_SSID diset ke "Wokwi-GUEST" / password kosong — ini jaringan
-      WiFi virtual bawaan Wokwi yang punya akses internet sungguhan dari
-      simulator (lihat https://docs.wokwi.com/guides/esp32-wifi).
-    - Data dikirim lewat MQTT (bukan HTTP POST) ke broker publik
-      broker.hivemq.com:1883 (plain TCP, tanpa TLS — Wokwi TIDAK bisa
-      membuka koneksi HTTPS/TLS sama sekali, lihat wokwi/README.md).
-      Backend ../backend berlangganan topic yang sama lewat
-      backend/src/mqtt.js, jadi TIDAK perlu tunnel (ngrok/localtunnel) sama
-      sekali — baik simulator maupun backend cuma membuat koneksi KELUAR ke
-      broker. MQTT_TOPIC di bawah pakai namespace demo bersama; untuk
-      pemakaian sungguhan ganti ke topic unik (lihat MQTT_TOPIC di
-      backend/.env) supaya tidak bentrok dengan pengguna lain broker publik.
+    - WIFI_SSID diset ke "Wokwi-GUEST" / password kosong — jaringan WiFi
+      virtual bawaan Wokwi dengan akses internet dari simulator
+      (https://docs.wokwi.com/guides/esp32-wifi).
+    - Data dikirim lewat HTTPS POST ke Edge Function "ingest" di Supabase,
+      tiap 10 detik, dengan header x-api-key. Sertifikat server tidak
+      diverifikasi (setInsecure) karena ini simulasi; di perangkat fisik
+      pasang sertifikat root.
+    - Kalau HTTPS dari Wokwi gagal (lihat Serial Monitor: "HTTP gagal"),
+      pakai jalur cadangan MQTT: lihat wokwi/README.md.
+    - SUPABASE_INGEST_URL dan DEVICE_API_KEY diisi sendiri. Jangan commit
+      key asli: project Wokwi yang publik bisa dibaca siapa saja, jadi pakai
+      key khusus simulasi yang mudah diganti.
 
   Sensor pengganti (sama seperti ../../ecosense-station-wokwi di repo
   Aplikasi-Pendeteksi-Buronan): HC-SR04 (pengganti JSN-SR04T), dua
@@ -45,7 +45,7 @@
   #include "DHTesp.h" + class DHTesp; library DHT.h generik dari Adafruit
   TIDAK reliable, dan DHTlib/Rob Tillaart gagal compile untuk ESP32 sama
   sekali karena library itu AVR-only), LiquidCrystal_I2C, ArduinoJson
-  (Benoit Blanchon), PubSubClient (Nick O'Leary).
+  (Benoit Blanchon). HTTPClient dan WiFiClientSecure bawaan core ESP32.
 
   CATATAN SIMULASI: potentiometer pH/turbidity kadang butuh reload bersih +
   klik ulang tombol Play supaya attrs/posisi knob ikut terbaca firmware saat
@@ -58,28 +58,26 @@
 */
 
 #include <WiFi.h>
-#include <PubSubClient.h>
+#include <HTTPClient.h>
+#include <WiFiClientSecure.h>
 #include <ArduinoJson.h>
 #include "DHTesp.h"
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
-// ---------- WiFi & MQTT (khusus simulasi Wokwi) ----------
+// ---------- WiFi & server (khusus simulasi Wokwi) ----------
 const char* WIFI_SSID = "Wokwi-GUEST";
 const char* WIFI_PASSWORD = "";
-const char* MQTT_BROKER = "broker.hivemq.com";
-const int   MQTT_PORT = 1883;
-const char* MQTT_TOPIC = "ecosense-station-24b6a0f8/ingest"; // samakan dengan MQTT_TOPIC di backend/.env
-const char* DEVICE_API_KEY = "wokwi-sim-key"; // dikirim di field "apiKey" tiap payload (MQTT tidak punya header)
-const char* DEVICE_ID = "ecosense-01"; // samakan dengan DEFAULT_DEVICE_ID di backend/src/config.js
+// Isi dengan URL function Anda: https://<project-ref>.supabase.co/functions/v1/ingest
+const char* SUPABASE_INGEST_URL = "https://GANTI-DENGAN-PROJECT-REF.supabase.co/functions/v1/ingest";
+const char* DEVICE_API_KEY = "GANTI-DENGAN-KEY-SIMULASI"; // samakan dengan secret DEVICE_API_KEY di Supabase
+const char* DEVICE_ID = "ecosense-01";
 
 const unsigned long WIFI_RECONNECT_INTERVAL_MS = 15000;
-const unsigned long MQTT_RECONNECT_INTERVAL_MS = 5000;
-const unsigned long SEND_INTERVAL_MS = 5000;
+const unsigned long SEND_INTERVAL_MS = 10000;
 
-WiFiClient espClient;
-PubSubClient mqttClient(espClient);
-unsigned long lastMqttAttempt = 0;
+bool lastSendOk = false;
+int lastHttpCode = 0;
 
 // ---------- Pin map (sama dengan diagram.json di folder ini) ----------
 #define PIN_TRIG      5
@@ -114,8 +112,8 @@ const int   ADC_MAX  = 4095;
 // ini HARUS diganti lewat prosedur kalibrasi 2 titik sensor sungguhan.
 float PH_CAL_V_AT_HIGH = 0.00;
 float PH_CAL_V_AT_LOW  = 5.00;
-const float PH_HIGH = 7.00;
-const float PH_LOW  = 4.00;
+const float PH_HIGH = 14.00; // pada 0 V
+const float PH_LOW  = 0.00;  // pada 5 V (knob penuh) -> rentang pH 0-14
 bool PH_CALIBRATED = true;
 
 float TURB_CAL_V_CLEAR = 5.00;
@@ -339,9 +337,9 @@ void renderLcdPage(float waterHeightCm, float ph, float turbidityNtu) {
       break;
     case 4:
       lcd.setCursor(0, 0);
-      lcd.print("MQTT:");
+      lcd.print("Server:");
       lcd.setCursor(0, 1);
-      lcd.print(mqttClient.connected() ? "connected" : "disconnected");
+      lcd.print(lastSendOk ? "OK" : (lastHttpCode ? String(lastHttpCode) : "belum kirim"));
       break;
   }
 }
@@ -359,26 +357,6 @@ void ensureWifiConnected() {
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 }
 
-void ensureMqttConnected() {
-  if (WiFi.status() != WL_CONNECTED) return;
-  if (mqttClient.connected()) return;
-
-  unsigned long now = millis();
-  if (now - lastMqttAttempt < MQTT_RECONNECT_INTERVAL_MS) return;
-  lastMqttAttempt = now;
-
-  String clientId = String("ecosense-wokwi-") + String((uint32_t)esp_random(), HEX);
-  Serial.print("MQTT: mencoba konek sebagai ");
-  Serial.println(clientId);
-
-  if (mqttClient.connect(clientId.c_str())) {
-    Serial.println("MQTT: terhubung ke broker");
-  } else {
-    Serial.print("MQTT: gagal konek, state=");
-    Serial.println(mqttClient.state());
-  }
-}
-
 void setNumberOrNull(JsonDocument &doc, const char* key, float value) {
   if (isnan(value)) {
     doc[key] = nullptr;
@@ -388,11 +366,14 @@ void setNumberOrNull(JsonDocument &doc, const char* key, float value) {
 }
 
 void sendReadingToServer(float distanceCm, float waterHeightCm, float ph, float turbidityNtu) {
-  if (!mqttClient.connected()) return;
+  if (WiFi.status() != WL_CONNECTED) {
+    lastSendOk = false;
+    return;
+  }
 
+  // Alarm dihitung server dari ambang di database; flag lokal tidak dikirim.
   JsonDocument doc;
   doc["deviceId"] = DEVICE_ID;
-  doc["apiKey"] = DEVICE_API_KEY;
   setNumberOrNull(doc, "distanceCm", distanceCm);
   setNumberOrNull(doc, "waterHeightCm", waterHeightCm);
   setNumberOrNull(doc, "ph", ph);
@@ -401,21 +382,38 @@ void sendReadingToServer(float distanceCm, float waterHeightCm, float ph, float 
   doc["volumeL"] = flowVolumeLiters;
   setNumberOrNull(doc, "tempC", dhtTemperature);
   setNumberOrNull(doc, "rh", dhtHumidity);
-  doc["lowWaterAlarm"] = lowWaterAlarm;
-  doc["phAlarm"] = phAlarm;
-  doc["turbAlarm"] = turbAlarm;
 
   String payload;
   serializeJson(doc, payload);
 
-  Serial.print("MQTT PUBLISH -> ");
-  Serial.println(MQTT_TOPIC);
+  WiFiClientSecure client;
+  client.setInsecure(); // simulasi saja, lihat catatan di atas file
+  HTTPClient http;
+  http.setTimeout(8000);
+  if (!http.begin(client, SUPABASE_INGEST_URL)) {
+    Serial.println("HTTP gagal: begin() ditolak, cek SUPABASE_INGEST_URL");
+    lastSendOk = false;
+    return;
+  }
+  http.addHeader("Content-Type", "application/json");
+  http.addHeader("x-api-key", DEVICE_API_KEY);
+
+  Serial.print("HTTPS POST -> ");
+  Serial.println(SUPABASE_INGEST_URL);
   Serial.print("Payload: ");
   Serial.println(payload);
 
-  bool ok = mqttClient.publish(MQTT_TOPIC, payload.c_str());
-  Serial.print("MQTT publish result: ");
-  Serial.println(ok ? "OK" : "GAGAL");
+  lastHttpCode = http.POST(payload);
+  lastSendOk = (lastHttpCode == 201);
+  if (lastHttpCode > 0) {
+    Serial.print("HTTP status: ");
+    Serial.print(lastHttpCode);
+    Serial.println(lastSendOk ? " (OK)" : " (ditolak, cek key/payload)");
+  } else {
+    Serial.print("HTTP gagal: ");
+    Serial.println(http.errorToString(lastHttpCode));
+  }
+  http.end();
 }
 
 void setup() {
@@ -447,10 +445,7 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
-  mqttClient.setServer(MQTT_BROKER, MQTT_PORT);
-  mqttClient.setBufferSize(512);
-
-  Serial.println("EcoSense Station - Wokwi WiFi+MQTT sim ready");
+  Serial.println("EcoSense Station - Wokwi WiFi+HTTPS sim ready");
 }
 
 void loop() {
@@ -459,8 +454,6 @@ void loop() {
   handleSerialOverrideCommands();
 
   ensureWifiConnected();
-  ensureMqttConnected();
-  mqttClient.loop();
 
   float distanceCm = readUltrasonicDistanceCm();
   float waterHeightCm = computeWaterHeightCm(distanceCm);
@@ -536,8 +529,8 @@ void loop() {
 
   Serial.print(" | WiFi: ");
   Serial.print(WiFi.status() == WL_CONNECTED ? "terhubung" : "terputus");
-  Serial.print(" | MQTT: ");
-  Serial.println(mqttClient.connected() ? "terhubung" : "terputus");
+  Serial.print(" | Server: ");
+  Serial.println(lastSendOk ? "OK" : "belum/gagal");
 
   delay(500);
 }

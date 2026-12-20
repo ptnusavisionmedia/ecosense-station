@@ -2,370 +2,148 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EcoSense Station — Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EcoSense Station — Pemantauan Waduk</title>
+  <meta name="description" content="Pantau tinggi air, pH, kekeruhan, debit, suhu, dan kelembapan waduk secara langsung." />
+  <meta name="color-scheme" content="light dark" />
   <link rel="stylesheet" href="css/style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="js/theme.js"></script>
 </head>
-<body class="app-body">
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3.5 4 6 7.6 6 10.8a6 6 0 0 1-12 0c0-3.2 2.5-6.8 6-10.8Z"/></svg>
-        </span>
-        <span class="brand-name">EcoSense Station</span>
-      </div>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 17.6v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.6v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
 
-      <nav class="sidebar-nav" aria-label="Navigasi utama">
-        <a class="nav-item" href="#home" data-view="home" data-icon="home">Home</a>
-        <a class="nav-item" href="#monitoring" data-view="monitoring" data-icon="activity">Monitoring</a>
-        <a class="nav-item" href="#simulasi" data-view="simulasi" data-icon="waves">Simulasi</a>
-        <a class="nav-item" href="#data" data-view="data" data-icon="database">Data</a>
-        <a class="nav-item" href="#peringatan" data-view="peringatan" data-icon="bell">Peringatan</a>
-        <a class="nav-item" href="#account" data-view="account" data-icon="users">Account</a>
-        <a class="nav-item" href="#settings" data-view="settings" data-icon="settings">Settings</a>
-      </nav>
+  <a class="skip" href="#main">Langsung ke konten</a>
 
-      <div class="sidebar-footer">
-        <div class="session-card">
-          <div class="session-avatar" id="sessionAvatar">—</div>
-          <div class="session-meta">
-            <span class="session-name" id="sessionName">—</span>
-            <span class="session-role" id="sessionRole">—</span>
-          </div>
-        </div>
-        <button class="nav-item nav-item--button" id="logoutBtn" data-icon="logout">Keluar</button>
-      </div>
-    </aside>
-
-    <div class="app-main">
-      <header class="topbar">
-        <button class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Buka navigasi"></button>
-        <h1 class="topbar-title" id="viewTitle">Home</h1>
-        <div class="device-status" id="deviceStatus">
-          <span class="dot" id="statusDot"></span>
-          <span id="statusText">Menghubungkan...</span>
-        </div>
-      </header>
-
-      <main class="content">
-        <div id="connError" class="banner banner-error hidden">
-          Tidak bisa terhubung ke server backend. Periksa apakah backend sedang berjalan.
-        </div>
-        <div id="alarmBanner" class="banner banner-alarm hidden"></div>
-
-        <!-- ===== HOME ===== -->
-        <section class="view" data-view="home">
-          <p class="view-subtitle">Ringkasan kondisi reservoir saat ini.</p>
-
-          <section class="cards" id="cardsHome"></section>
-
-          <div class="panel">
-            <div class="panel-header">
-              <h2>Tren sensor (24 jam terakhir)</h2>
-            </div>
-            <div class="chart-box">
-              <canvas id="chartOverview" height="110"></canvas>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===== MONITORING ===== -->
-        <section class="view" data-view="monitoring">
-          <p class="view-subtitle">Data langsung dari perangkat, diperbarui setiap 10 detik.</p>
-
-          <div class="panel panel-status">
-            <div>
-              <span class="panel-status-label">Status perangkat</span>
-              <div class="panel-status-value" id="monitoringDeviceStatus">—</div>
-            </div>
-            <div>
-              <span class="panel-status-label">Data terakhir</span>
-              <div class="panel-status-value" id="monitoringLastSeen">—</div>
-            </div>
-          </div>
-
-          <section class="cards" id="cardsMonitoring"></section>
-
-          <div class="panel">
-            <div class="panel-header"><h2>Semua nilai mentah</h2></div>
-            <div class="table-wrap">
-              <table class="data-table" id="rawTable">
-                <thead>
-                  <tr><th>Field</th><th>Nilai</th></tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===== SIMULASI ===== -->
-        <section class="view" data-view="simulasi">
-          <p class="view-subtitle">Visualisasi hidup dari reservoir &amp; sensor, memakai data perangkat saat ini — supaya mudah dibayangkan tanpa melihat perangkat fisik.</p>
-
-          <div class="panel panel-sim">
-            <div class="sim-stage" id="simStage">
-              <svg class="sim-tank-svg" id="simTankSvg" viewBox="0 0 220 260" aria-hidden="true">
-                <defs>
-                  <clipPath id="simTankClip">
-                    <rect x="34" y="20" width="110" height="200" rx="10" />
-                  </clipPath>
-                </defs>
-
-                <!-- Pipa inlet dari atas -->
-                <path class="sim-pipe-in" d="M89 2 V20" />
-                <!-- Sensor ultrasonic di atas tangki -->
-                <g class="sim-ultrasonic" transform="translate(89,4)">
-                  <circle r="7" />
-                  <path class="sim-ultrasonic-wave" d="M-11 0a11 11 0 0 1 22 0" />
-                </g>
-
-                <!-- Badan tangki -->
-                <rect class="sim-tank-body" x="34" y="20" width="110" height="200" rx="10" />
-                <g clip-path="url(#simTankClip)">
-                  <rect class="sim-tank-fill" id="simTankFill" x="34" y="20" width="110" height="200" />
-                  <rect class="sim-tank-ripple" x="34" y="20" width="110" height="6" />
-                </g>
-
-                <!-- Probe pH & turbidity menggantung di air -->
-                <g class="sim-probe sim-probe-ph" transform="translate(58,30)">
-                  <path d="M0 0 V70" />
-                  <circle cx="0" cy="74" r="5" />
-                </g>
-                <g class="sim-probe sim-probe-turb" transform="translate(120,30)">
-                  <path d="M0 0 V50" />
-                  <circle cx="0" cy="54" r="5" />
-                </g>
-
-                <!-- Pipa outlet / flow di sisi kanan -->
-                <path class="sim-pipe-out" d="M144 190 H178 V236" />
-                <path class="sim-flow-dash" id="simFlowDash" d="M144 190 H178 V236" />
-
-                <!-- DHT22 suhu & kelembapan di sisi kiri tangki -->
-                <g class="sim-dht" transform="translate(16,70)">
-                  <rect width="14" height="20" rx="3" />
-                </g>
-
-                <!-- Panel kontrol: LCD + LED + buzzer -->
-                <g class="sim-panel" id="simAlarmGroup" transform="translate(178,10)">
-                  <rect class="sim-panel-box" width="26" height="34" rx="4" />
-                  <circle class="sim-led" id="simLed" cx="13" cy="10" r="4" />
-                  <path class="sim-buzzer" d="M6 24h14M8 28h10" />
-                </g>
-              </svg>
-
-              <div class="sim-readouts">
-                <div class="sim-readout">
-                  <span class="sim-readout-label">Tinggi air</span>
-                  <span class="sim-readout-value" id="simWaterVal">—</span>
-                </div>
-                <div class="sim-readout">
-                  <span class="sim-readout-label">pH</span>
-                  <span class="sim-readout-value" id="simPhVal">—</span>
-                </div>
-                <div class="sim-readout">
-                  <span class="sim-readout-label">Turbidity</span>
-                  <span class="sim-readout-value" id="simTurbVal">—</span>
-                </div>
-                <div class="sim-readout">
-                  <span class="sim-readout-label">Flow</span>
-                  <span class="sim-readout-value" id="simFlowVal">—</span>
-                </div>
-                <div class="sim-readout">
-                  <span class="sim-readout-label">Suhu</span>
-                  <span class="sim-readout-value" id="simTempVal">—</span>
-                </div>
-                <div class="sim-readout">
-                  <span class="sim-readout-label">Kelembapan</span>
-                  <span class="sim-readout-value" id="simRhVal">—</span>
-                </div>
-              </div>
-            </div>
-            <p class="sim-note" id="simNote">Menghubungkan ke perangkat...</p>
-          </div>
-        </section>
-
-        <!-- ===== DATA ===== -->
-        <section class="view" data-view="data">
-          <p class="view-subtitle">Data historis harian/mingguan dan log peringatan yang pernah terjadi.</p>
-
-          <div class="panel">
-            <div class="panel-header"><h2>Rentang waktu</h2></div>
-            <form id="filterForm" class="filter-form">
-              <label class="field field-inline">
-                <span class="field-label">Dari</span>
-                <input type="date" id="fromDate" />
-              </label>
-              <label class="field field-inline">
-                <span class="field-label">Sampai</span>
-                <input type="date" id="toDate" />
-              </label>
-              <div class="filter-presets">
-                <button type="button" class="chip" data-range="1">24 jam</button>
-                <button type="button" class="chip" data-range="7">7 hari</button>
-                <button type="button" class="chip" data-range="30">30 hari</button>
-              </div>
-              <button type="submit" class="btn btn-primary">Terapkan</button>
-            </form>
-            <div id="filterError" class="form-error hidden"></div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header"><h2>Ringkasan periode ini</h2></div>
-            <div class="stat-row" id="periodStats"></div>
-          </div>
-
-          <div class="chart-grid">
-            <div class="panel"><div class="panel-header"><h2>Tinggi air (cm)</h2></div><div class="chart-box"><canvas id="chartWater"></canvas></div></div>
-            <div class="panel"><div class="panel-header"><h2>pH &amp; turbidity</h2></div><div class="chart-box"><canvas id="chartQuality"></canvas></div></div>
-            <div class="panel"><div class="panel-header"><h2>Suhu &amp; kelembapan</h2></div><div class="chart-box"><canvas id="chartClimate"></canvas></div></div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header"><h2>Log peringatan pada periode ini</h2></div>
-            <div class="table-wrap">
-              <table class="data-table" id="alertLogTable">
-                <thead>
-                  <tr><th>Waktu</th><th>Jenis</th><th>Status</th></tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-              <p class="empty-state hidden" id="alertLogEmpty">Tidak ada peringatan pada periode ini.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===== PERINGATAN ===== -->
-        <section class="view" data-view="peringatan">
-          <p class="view-subtitle">Atur ambang batas yang memicu alarm &amp; notifikasi Telegram.</p>
-
-          <div class="panel panel-narrow">
-            <form id="thresholdForm" class="form-grid">
-              <label class="field">
-                <span class="field-label">Ketinggian air minimum (cm)</span>
-                <input type="number" step="0.1" id="thLowWaterCm" required />
-                <span class="field-hint">Alarm "air rendah" aktif di bawah nilai ini.</span>
-              </label>
-              <label class="field">
-                <span class="field-label">pH minimum</span>
-                <input type="number" step="0.01" id="thPhMin" required />
-              </label>
-              <label class="field">
-                <span class="field-label">pH maksimum</span>
-                <input type="number" step="0.01" id="thPhMax" required />
-                <span class="field-hint">Alarm pH aktif di luar rentang min–max.</span>
-              </label>
-              <label class="field">
-                <span class="field-label">Turbidity maksimum (NTU)</span>
-                <input type="number" step="0.1" id="thTurbidityMaxNtu" required />
-                <span class="field-hint">Alarm kekeruhan aktif di atas nilai ini.</span>
-              </label>
-
-              <div id="thresholdMsg" class="form-note hidden"></div>
-              <div class="form-actions">
-                <button type="submit" class="btn btn-primary" id="thresholdSubmit">Simpan ambang batas</button>
-              </div>
-              <p class="form-note" id="thresholdReadonlyNote">Hanya admin yang dapat mengubah ambang batas.</p>
-            </form>
-          </div>
-        </section>
-
-        <!-- ===== ACCOUNT ===== -->
-        <section class="view" data-view="account">
-          <p class="view-subtitle">Kelola akun yang dapat mengakses dashboard ini.</p>
-
-          <div class="panel panel-narrow">
-            <div class="panel-header"><h2>Ganti password saya</h2></div>
-            <form id="selfPasswordForm" class="form-grid">
-              <label class="field">
-                <span class="field-label">Password baru</span>
-                <input type="password" id="selfNewPassword" minlength="6" required />
-                <span class="field-hint">Minimal 6 karakter.</span>
-              </label>
-              <div id="selfPasswordMsg" class="form-note hidden"></div>
-              <div class="form-actions">
-                <button type="submit" class="btn btn-secondary">Ganti password</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="panel" id="userManagementPanel">
-            <div class="panel-header">
-              <h2>Pengguna dashboard</h2>
-              <button class="btn btn-primary btn-sm" id="addUserBtn" data-icon="plus">Tambah pengguna</button>
-            </div>
-
-            <form id="addUserForm" class="form-grid form-grid--inline hidden">
-              <label class="field">
-                <span class="field-label">Username</span>
-                <input type="text" id="newUsername" required />
-              </label>
-              <label class="field">
-                <span class="field-label">Password</span>
-                <input type="password" id="newUserPassword" minlength="6" required />
-              </label>
-              <label class="field">
-                <span class="field-label">Role</span>
-                <select id="newUserRole">
-                  <option value="viewer">Viewer</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </label>
-              <div id="addUserMsg" class="form-note hidden"></div>
-              <div class="form-actions">
-                <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="cancelAddUser">Batal</button>
-              </div>
-            </form>
-
-            <div class="table-wrap">
-              <table class="data-table" id="usersTable">
-                <thead>
-                  <tr><th>Username</th><th>Role</th><th>Dibuat</th><th></th></tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- ===== SETTINGS ===== -->
-        <section class="view" data-view="settings">
-          <p class="view-subtitle">Preferensi tampilan dan info perangkat untuk dashboard ini.</p>
-
-          <div class="panel panel-narrow">
-            <div class="panel-header"><h2>Preferensi polling</h2></div>
-            <form id="settingsForm" class="form-grid">
-              <label class="field">
-                <span class="field-label">Interval refresh data</span>
-                <select id="pollInterval">
-                  <option value="5000">5 detik</option>
-                  <option value="10000">10 detik</option>
-                  <option value="30000">30 detik</option>
-                  <option value="60000">60 detik</option>
-                </select>
-              </label>
-              <div id="settingsMsg" class="form-note hidden"></div>
-              <div class="form-actions">
-                <button type="submit" class="btn btn-primary">Simpan preferensi</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="panel panel-narrow">
-            <div class="panel-header"><h2>Info perangkat</h2></div>
-            <dl class="info-list">
-              <div><dt>Device ID</dt><dd id="infoDeviceId">—</dd></div>
-              <div><dt>Backend</dt><dd>Node.js + SQLite (lokal)</dd></div>
-              <div><dt>Notifikasi</dt><dd>Bot Telegram EcoSense Station</dd></div>
-            </dl>
-          </div>
-        </section>
-      </main>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c3.6 4.1 6 7.4 6 10.5a6 6 0 0 1-12 0c0-3.1 2.4-6.4 6-10.5Z" fill="currentColor"/></svg>
+      <span>EcoSense Station</span>
     </div>
-  </div>
+    <div class="topbar-right">
+      <span class="live" id="live" role="status" aria-live="polite"><span class="live-dot" aria-hidden="true"></span><span id="liveText">Menghubungkan…</span></span>
+      <button class="btn btn-ghost icon-btn" id="themeBtn" type="button" aria-label="Ganti tema terang atau gelap"><svg width="20" height="20"><use href="#i-moon" id="themeIcon"/></svg></button>
+      <button class="btn btn-ghost" id="adminBtn" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-user"/></svg><span id="adminBtnText">Masuk admin</span></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="banner hidden" id="demoBanner" role="note"><svg width="18" height="18" aria-hidden="true"><use href="#i-info"/></svg><span>Mode contoh: data di bawah dibuat otomatis, bukan dari perangkat. Isi <code>web/js/config.js</code> untuk memakai data Supabase.</span></div>
+    <div class="banner banner-error hidden" id="errBanner" role="alert"></div>
+
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-visual">
+        <h1 id="heroTitle" class="sr-only">Kondisi waduk</h1>
+        <div class="viewing hidden" id="viewing" role="status">
+          <span id="viewingText"></span>
+          <button type="button" class="btn btn-small" id="backLive">Kembali ke langsung</button>
+        </div>
+        <div class="reservoir-wrap" id="reservoirWrap"></div>
+        <div class="try">
+          <label for="trySlider">Coba: geser tinggi air</label>
+          <input type="range" id="trySlider" min="0" max="100" step="1" />
+          <output id="tryOut" for="trySlider"></output>
+          <button type="button" class="btn btn-small hidden" id="tryReset">Pakai data langsung</button>
+        </div>
+      </div>
+
+      <div class="hero-readout">
+        <p class="level-label">Isi waduk</p>
+        <p class="level-pct" id="levelPct" aria-live="polite">—</p>
+        <p class="level-cm" id="levelCm">—</p>
+        <p class="level-state" id="levelState"></p>
+        <dl class="readings" id="readings"></dl>
+      </div>
+    </section>
+
+    <section class="trend" aria-labelledby="trendTitle">
+      <div class="trend-head">
+        <h2 id="trendTitle">Riwayat</h2>
+        <div class="seg" role="group" aria-label="Rentang waktu" id="rangeSeg">
+          <button type="button" data-range="1h">1 jam</button>
+          <button type="button" data-range="24h" aria-pressed="true">24 jam</button>
+          <button type="button" data-range="7d">7 hari</button>
+          <button type="button" data-range="30d">30 hari</button>
+          <button type="button" data-range="custom">Tanggal</button>
+        </div>
+      </div>
+      <form class="custom-range hidden" id="customRange">
+        <label>Dari <input type="date" id="fromDate" required /></label>
+        <label>Sampai <input type="date" id="toDate" required /></label>
+        <button class="btn btn-small btn-primary" type="submit">Terapkan</button>
+        <span class="form-error" id="rangeError" role="alert"></span>
+      </form>
+
+      <div class="chart-card chart-main">
+        <div class="chart-title"><h3>Tinggi air</h3><span class="chart-readout" id="ro-water"></span></div>
+        <div class="chart" id="chart-water" tabindex="0"></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card"><div class="chart-title"><h3>pH</h3><span class="chart-readout" id="ro-ph"></span></div><div class="chart" id="chart-ph" tabindex="0"></div></div>
+        <div class="chart-card"><div class="chart-title"><h3>Kekeruhan</h3><span class="chart-readout" id="ro-turb"></span></div><div class="chart" id="chart-turb" tabindex="0"></div></div>
+        <div class="chart-card"><div class="chart-title"><h3>Suhu</h3><span class="chart-readout" id="ro-temp"></span></div><div class="chart" id="chart-temp" tabindex="0"></div></div>
+        <div class="chart-card"><div class="chart-title"><h3>Kelembapan</h3><span class="chart-readout" id="ro-rh"></span></div><div class="chart" id="chart-rh" tabindex="0"></div></div>
+      </div>
+
+      <div class="tools">
+        <button type="button" class="btn btn-small" id="tableBtn" aria-expanded="false" aria-controls="tableWrap">Tampilkan tabel</button>
+        <button type="button" class="btn btn-small" id="csvBtn"><svg width="16" height="16" aria-hidden="true"><use href="#i-download"/></svg>Unduh CSV</button>
+      </div>
+      <div class="table-wrap hidden" id="tableWrap" tabindex="0">
+        <table class="data" id="dataTable"><thead><tr><th scope="col">Waktu</th><th scope="col">Tinggi air (cm)</th><th scope="col">pH</th><th scope="col">Kekeruhan (NTU)</th><th scope="col">Suhu (°C)</th><th scope="col">Kelembapan (%)</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section class="facts">
+      <div class="fact"><p class="fact-label">Pemakaian air pada rentang ini</p><p class="fact-value" id="usage">—</p></div>
+      <div class="fact fact-wide">
+        <p class="fact-label">Riwayat peringatan</p>
+        <ul class="events" id="events"><li class="muted">Memuat…</li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot"><p id="footText">Data diperbarui otomatis.</p></footer>
+
+  <dialog id="adminDlg" aria-labelledby="adminTitle">
+    <form method="dialog" class="dlg-head"><h2 id="adminTitle">Admin</h2><button class="btn btn-ghost icon-btn" aria-label="Tutup"><svg width="20" height="20"><use href="#i-x"/></svg></button></form>
+
+    <form id="loginForm" class="stack">
+      <label>Email<input type="email" id="loginEmail" autocomplete="username" required /></label>
+      <label>Password<input type="password" id="loginPass" autocomplete="current-password" required /></label>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Masuk</button>
+      <p class="hint">Hanya admin yang perlu masuk. Siapa pun bisa melihat dashboard tanpa akun.</p>
+    </form>
+
+    <form id="cfgForm" class="stack hidden">
+      <p class="hint" id="cfgWho"></p>
+      <div class="two">
+        <label>Tinggi waduk (cm)<input type="number" step="1" min="1" id="cfgRes" required /></label>
+        <label>Air rendah di bawah (cm)<input type="number" step="1" min="0" id="cfgLow" required /></label>
+        <label>Air tinggi di atas (cm)<input type="number" step="1" min="1" id="cfgHigh" required /></label>
+        <label>Perangkat offline setelah (menit)<input type="number" step="1" min="1" max="1440" id="cfgOff" required /></label>
+        <label>pH minimum<input type="number" step="0.1" min="0" max="14" id="cfgPhMin" required /></label>
+        <label>pH maksimum<input type="number" step="0.1" min="0" max="14" id="cfgPhMax" required /></label>
+        <label>Kekeruhan maksimum (NTU)<input type="number" step="1" min="0" id="cfgTurb" required /></label>
+      </div>
+      <p class="form-error" id="cfgError" role="alert"></p>
+      <p class="form-ok" id="cfgOk" role="status"></p>
+      <div class="row">
+        <button class="btn btn-primary" type="submit">Simpan ambang batas</button>
+        <button class="btn" type="button" id="logoutBtn">Keluar</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="js/app.js"></script>
 </body>
