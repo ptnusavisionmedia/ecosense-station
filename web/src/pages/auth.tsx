@@ -1,11 +1,11 @@
 import { useState } from "react"
 import { Link, Navigate, useLocation, useNavigate } from "react-router"
-import { MailCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { LinkButton } from "@/components/link-button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
+import { Mascot } from "@/components/mascot"
 import { AuthLayout } from "@/components/auth-layout"
 import { useAuth } from "@/lib/auth"
 
@@ -52,7 +52,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
     return (
       <AuthLayout>
         <div className="grid gap-4 text-center">
-          <MailCheck className="mx-auto size-10 text-primary" aria-hidden="true" />
+          <Mascot mood="senang" decorative className="mx-auto w-32" />
           <h1 className="text-2xl font-bold">Cek email Anda</h1>
           <p className="text-muted-foreground">
             Kami mengirim tautan konfirmasi ke <strong className="text-foreground">{email}</strong>. Buka tautan itu, lalu masuk. Akun baru aktif setelah email dikonfirmasi.

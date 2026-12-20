@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="328" height="340" viewBox="0 0 328 340">
+<title>Tirta, maskot EcoSense: tidak nyaman, kualitas air perlu dicek</title>
+<defs>
+<linearGradient id="kulit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f5ff"/><stop offset="1" stop-color="#a9dcfb"/></linearGradient>
+<linearGradient id="air" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="308"><stop offset="0" stop-color="#b08a55"/><stop offset="1" stop-color="#7a5a34"/></linearGradient>
+<clipPath id="badan"><path d="M178 26 C174 76 60 118 60 208 A100 100 0 0 0 260 208 C260 136 196 98 178 26 Z"/></clipPath>
+</defs>
+<path d="M240 136 L262 92" fill="none" stroke="#3f7fd0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="264" cy="86" r="10" fill="#f5a623" stroke="#fff" stroke-width="3"/>
+<ellipse cx="128" cy="314" rx="25" ry="13" fill="#3f51b5"/><ellipse cx="192" cy="314" rx="25" ry="13" fill="#3f51b5"/>
+<path d="M66 222 C40 230 30 250 36 272" fill="none" stroke="#3f7fd0" stroke-width="18" stroke-linecap="round"/><path d="M254 222 C280 230 290 250 284 272" fill="none" stroke="#3f7fd0" stroke-width="18" stroke-linecap="round"/>
+<path d="M178 26 C174 76 60 118 60 208 A100 100 0 0 0 260 208 C260 136 196 98 178 26 Z" fill="url(#kulit)"/>
+<g clip-path="url(#badan)">
+<path d="M40 239 C80 221 112 255 160 239 C208 221 240 255 280 239 V320 H40 Z" fill="#cfb184"/>
+<path d="M40 246 C80 262 112 230 160 246 C208 262 240 230 280 246 V320 H40 Z" fill="url(#air)"/>
+<circle cx="206" cy="276" r="6" fill="#fff" opacity=".35"/><circle cx="192" cy="262" r="3.5" fill="#fff" opacity=".35"/>
+</g>
+<path d="M178 26 C174 76 60 118 60 208 A100 100 0 0 0 260 208 C260 136 196 98 178 26 Z" fill="none" stroke="#3f7fd0" stroke-width="7" stroke-linejoin="round"/>
+<path d="M92 160 C102 138 122 122 140 110" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"/>
+<ellipse cx="98" cy="216" rx="13" ry="8" fill="#ff8fa3" opacity=".65"/><ellipse cx="222" cy="216" rx="13" ry="8" fill="#ff8fa3" opacity=".65"/>
+<ellipse cx="124" cy="190" rx="13" ry="17" fill="#12304a"/><circle cx="129" cy="183" r="5.5" fill="#fff"/><circle cx="120" cy="197" r="2.5" fill="#fff"/><ellipse cx="196" cy="190" rx="13" ry="17" fill="#12304a"/><circle cx="201" cy="183" r="5.5" fill="#fff"/><circle cx="192" cy="197" r="2.5" fill="#fff"/><path d="M106 164 Q118 152 138 149" fill="none" stroke="#12304a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M214 164 Q202 152 182 149" fill="none" stroke="#12304a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M142 226 Q160 212 178 226" fill="none" stroke="#12304a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34 92 L58 134 H10 Z" fill="#f5a623" stroke="#f5a623" stroke-width="8" stroke-linejoin="round"/><path d="M34 104 V118" fill="none" stroke="#3a2600" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="128" r="3.4" fill="#3a2600"/>
+</svg>

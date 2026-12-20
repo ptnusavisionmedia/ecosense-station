@@ -1,8 +1,9 @@
 import type { ReactNode } from "react"
 import { useLocation } from "react-router"
-import { Lock, ShieldAlert } from "lucide-react"
+import { ShieldAlert } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Mascot } from "@/components/mascot"
 import { LinkButton } from "@/components/link-button"
 import { useAuth } from "@/lib/auth"
 
@@ -16,7 +17,7 @@ export function RequireRole({ min, children }: { min: "member" | "admin"; childr
     return (
       <Card className="max-w-xl">
         <CardHeader>
-          <Lock className="size-6 text-primary" aria-hidden="true" />
+          <Mascot decorative className="w-24" />
           <CardTitle className="mt-2">Fitur untuk akun terdaftar</CardTitle>
           <CardDescription className="text-base">
             {min === "admin" ? "Halaman ini khusus admin." : "Monitoring langsung, riwayat detail, peringatan, dan notifikasi Telegram terbuka setelah Anda masuk."}

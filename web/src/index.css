@@ -128,6 +128,8 @@
     @apply font-sans;
     }
 }
+@keyframes tirta-float { 50% { transform: translateY(-6px); } }
+
 /* ---- EcoSense: warna waduk dan grafik ---- */
 :root {
   --rv-sky: #dcebf3; --rv-water: #1f7bb6; --rv-water-deep: #155f90; --rv-earth: #8b6b4b; --rv-earth-dark: #6e5238;
@@ -182,6 +184,6 @@
   --sidebar-ring: #5e6ad2;
   --rv-halo: #0b0d10;
 }
-:root { --rv-halo: #ffffff; }
+:root:not(.dark) { --rv-halo: #ffffff; }
 .dark body, body.dark { background: var(--background); }
 h1, h2, h3 { letter-spacing: -0.02em; }

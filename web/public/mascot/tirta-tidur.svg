@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="328" height="340" viewBox="0 0 328 340">
+<title>Tirta, maskot EcoSense: tidur, perangkat offline</title>
+<defs>
+<linearGradient id="kulit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f5ff"/><stop offset="1" stop-color="#a9dcfb"/></linearGradient>
+<linearGradient id="air" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="308"><stop offset="0" stop-color="#63bdf5"/><stop offset="1" stop-color="#5e6ad2"/></linearGradient>
+<clipPath id="badan"><path d="M178 26 C174 76 60 118 60 208 A100 100 0 0 0 260 208 C260 136 196 98 178 26 Z"/></clipPath>
+</defs>
+<path d="M240 136 L262 92" fill="none" stroke="#3f7fd0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="264" cy="86" r="10" fill="#9aa7b4" stroke="#fff" stroke-width="3"/>
+<ellipse cx="128" cy="314" rx="25" ry="13" fill="#3f51b5"/><ellipse cx="192" cy="314" rx="25" ry="13" fill="#3f51b5"/>
+<path d="M66 224 C46 236 44 254 52 268" fill="none" stroke="#3f7fd0" stroke-width="18" stroke-linecap="round"/><path d="M254 224 C274 236 276 254 268 268" fill="none" stroke="#3f7fd0" stroke-width="18" stroke-linecap="round"/>
+<path d="M178 26 C174 76 60 118 60 208 A100 100 0 0 0 260 208 C260 136 196 98 178 26 Z" fill="url(#kulit)"/>
+<g clip-path="url(#badan)">
+<path d="M40 239 C80 221 112 255 160 239 C208 221 240 255 280 239 V320 H40 Z" fill="#8fd0f8"/>
+<path d="M40 246 C80 262 112 230 160 246 C208 262 240 230 280 246 V320 H40 Z" fill="url(#air)"/>
+<circle cx="206" cy="276" r="6" fill="#fff" opacity=".35"/><circle cx="192" cy="262" r="3.5" fill="#fff" opacity=".35"/>
+</g>
+<path d="M178 26 C174 76 60 118 60 208 A100 100 0 0 0 260 208 C260 136 196 98 178 26 Z" fill="none" stroke="#3f7fd0" stroke-width="7" stroke-linejoin="round"/>
+<path d="M92 160 C102 138 122 122 140 110" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"/>
+<ellipse cx="98" cy="216" rx="13" ry="8" fill="#ff8fa3" opacity=".65"/><ellipse cx="222" cy="216" rx="13" ry="8" fill="#ff8fa3" opacity=".65"/>
+<path d="M110 190 Q124 202 138 190" fill="none" stroke="#12304a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 190 Q196 202 210 190" fill="none" stroke="#12304a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="160" cy="222" rx="8" ry="6" fill="#12304a"/>
+<path d="M282 62 H304 L282 88 H304" fill="none" stroke="#7b86e8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M268 26 H282 L268 42 H282" fill="none" stroke="#7b86e8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

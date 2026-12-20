@@ -1,5 +1,6 @@
 import { Check, CloudFog, Droplets, Gauge, FlaskConical, Minus, Thermometer, Waves } from "lucide-react"
 import { Link } from "react-router"
+import { Mascot } from "@/components/mascot"
 import { Brand } from "@/components/brand"
 import { DemoReservoir } from "@/components/demo-reservoir"
 import { LinkButton } from "@/components/link-button"
@@ -185,6 +186,8 @@ export default function LandingPage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-16 text-center md:px-6">
+          <Mascot className="mx-auto mb-4 w-40" />
+          <p className="mb-2 text-sm text-muted-foreground">Kenalkan, Tirta. Ekspresinya mengikuti kondisi waduk Anda.</p>
           <h2 className="text-4xl font-semibold tracking-[-0.03em]">Mulai pantau waduk Anda</h2>
           <p className="mx-auto mt-2 max-w-prose text-muted-foreground">Daftar dengan email, konfirmasi, lalu monitoring langsung terbuka.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">

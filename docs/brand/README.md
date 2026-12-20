@@ -31,3 +31,18 @@ claude mcp add vectorcraft --scope local -- "C:\Program Files\ArtCraft\VectorCra
 ```
 
 Alatnya muncul di sesi Claude Code berikutnya.
+
+## Maskot: Tirta
+
+"Tirta" berarti air. Tubuhnya tetesan air tembus pandang dan isi airnya mengikuti kondisi waduk. Antenanya adalah sensor, warna lampunya menunjukkan status.
+
+| Ekspresi (`web/public/mascot/tirta-*.svg` dan `.png`) | Dipakai saat |
+| --- | --- |
+| `halo` | Menyapa: landing, kartu ajakan masuk |
+| `senang` | Kondisi normal, tidak ada peringatan, daftar berhasil |
+| `waspada` | Air rendah |
+| `meluap` | Air hampir penuh atau meluap |
+| `keruh` | pH atau kekeruhan di luar batas |
+| `tidur` | Perangkat offline atau belum ada data |
+
+Buat ulang dengan `node docs/brand/make-mascot.mjs` (butuh VectorCraft). Komponen React: `web/src/components/mascot.tsx`.

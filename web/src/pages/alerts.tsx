@@ -1,6 +1,7 @@
 import { AlertTriangle, CheckCircle2 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { Mascot } from "@/components/mascot"
 import { useDash } from "@/lib/dashboard"
 import { fmtFull } from "@/lib/util"
 
@@ -20,7 +21,10 @@ export function AlertsPage() {
         {!ready ? (
           <p className="text-muted-foreground">Memuat…</p>
         ) : events.length === 0 ? (
-          <p className="text-muted-foreground">Tidak ada peringatan dalam 30 hari terakhir.</p>
+          <div className="grid justify-items-center gap-3 py-8 text-center">
+            <Mascot mood="senang" decorative />
+            <p className="text-muted-foreground">Tidak ada peringatan dalam 30 hari terakhir.</p>
+          </div>
         ) : (
           <ul className="divide-y">
             {events.map((e) => {

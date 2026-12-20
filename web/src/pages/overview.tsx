@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Reservoir } from "@/components/reservoir"
+import { Mascot, moodOf } from "@/components/mascot"
 import { ToneIcon } from "@/components/status"
 import { useDash } from "@/lib/dashboard"
 import { buildModel, isPhBad, isTurbBad, levelState, pctOf, toneClass, type Tone } from "@/lib/model"
@@ -58,7 +59,8 @@ export function OverviewPage() {
       </Card>
 
       <Card>
-        <CardContent className="grid gap-1">
+        <CardContent className="relative grid gap-1">
+          <Mascot mood={moodOf(m, st)} className="absolute right-4 top-0 w-24" />
           <p className="text-sm font-medium text-muted-foreground">Isi waduk</p>
           <p className="text-6xl font-bold leading-none tracking-tight tabular-nums" aria-live="polite">{p === null ? "—" : `${fmt(p, 0)}%`}</p>
           <p className="text-muted-foreground tabular-nums">
