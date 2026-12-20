@@ -46,3 +46,16 @@ Alatnya muncul di sesi Claude Code berikutnya.
 | `tidur` | Perangkat offline atau belum ada data |
 
 Buat ulang dengan `node docs/brand/make-mascot.mjs` (butuh VectorCraft). Komponen React: `web/src/components/mascot.tsx`.
+
+## Animasi Tirta (Rive)
+
+Sumber: `rive/tirta/scene.rml`. Pratinjau: `rive rive/tirta`. Contoh semua suasana: `tirta-rive-suasana.png`.
+
+| Data (view model `Tirta`) | Arti |
+| --- | --- |
+| `level` (0-100) | Persen isi waduk, menggerakkan permukaan air di tubuhnya |
+| `mood` (0-5) | menyapa, senang, waspada, meluap, keruh, tidur |
+| `sentuh` (trigger) | Terpicu saat Tirta diklik, lalu ia melompat |
+
+Terbitkan (perlu `rive login`): `rive rive/tirta --publish`, lalu salin `rive/tirta/build/tirta.riv` ke `web/public/mascot/tirta.riv`. Selama berkas itu belum ada, situs memakai gambar SVG.
+MCP editor Rive: `http://127.0.0.1:9791/mcp`, aktif selama aplikasi Rive terbuka.

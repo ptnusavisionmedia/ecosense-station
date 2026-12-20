@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from "react"
 import type { LevelState } from "@/lib/model"
 import type { ReservoirModel } from "@/components/reservoir"
 import { cn } from "@/lib/utils"
@@ -21,7 +22,18 @@ export function moodOf(m: ReservoirModel, st: LevelState): Mood {
   return st.tone === "ok" ? "senang" : "keruh"
 }
 
-// Tirta, maskot EcoSense. Sumber gambar: docs/brand/make-mascot.mjs
-export function Mascot({ mood = "halo", decorative = false, className }: { mood?: Mood; decorative?: boolean; className?: string }) {
-  return <img src={`/mascot/tirta-${mood}.svg`} alt={decorative ? "" : ALT[mood]} width={328} height={340} className={cn("h-auto w-28 animate-[tirta-float_3.5s_ease-in-out_infinite] select-none", mood === "tidur" && "animate-none", className)} draggable={false} />
+type Props = { mood?: Mood; level?: number; decorative?: boolean; className?: string }
+
+const RiveMascot = lazy(() => import("@/components/mascot-rive"))
+
+// Tirta, maskot EcoSense. Animasi dari Rive (rive/tirta); gambar SVG dipakai
+// selama memuat, saat gagal dimuat, dan untuk pengguna yang mengurangi gerakan.
+export function Mascot({ mood = "halo", level = 55, decorative = false, className }: Props) {
+  const [failed, setFailed] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches)
+  const still = <img src={`/mascot/tirta-${mood}.svg`} alt="" draggable={false} className="size-full object-contain p-[4%]" />
+  return (
+    <div className={cn("aspect-square w-28 select-none", className)} {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": ALT[mood] })}>
+      {failed ? still : <Suspense fallback={still}><RiveMascot mood={mood} level={level} fallback={still} onFail={() => setFailed(true)} /></Suspense>}
+    </div>
+  )
 }

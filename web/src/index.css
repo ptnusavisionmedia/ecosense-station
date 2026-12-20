@@ -128,8 +128,6 @@
     @apply font-sans;
     }
 }
-@keyframes tirta-float { 50% { transform: translateY(-6px); } }
-
 /* ---- EcoSense: warna waduk dan grafik ---- */
 :root {
   --rv-sky: #dcebf3; --rv-water: #1f7bb6; --rv-water-deep: #155f90; --rv-earth: #8b6b4b; --rv-earth-dark: #6e5238;
