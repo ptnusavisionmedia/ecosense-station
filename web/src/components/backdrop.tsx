@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 
-const BUBBLES = [[6, 18, 9, 0], [14, 26, 16, 6], [23, 14, 11, 11], [33, 30, 8, 3], [44, 20, 14, 9], [53, 34, 10, 14], [62, 16, 12, 5], [71, 28, 7, 12], [80, 22, 15, 2], [88, 32, 9, 8], [94, 15, 13, 15]]
+const BUBBLES = [[8, 18, 9, 0], [22, 26, 16, 6], [38, 14, 11, 11], [55, 30, 8, 3], [70, 20, 14, 9], [86, 16, 12, 5]]
 
 // Latar bertema air: cahaya, kisi halus, gelembung naik, dan gelombang di dasar.
 // Bergerak pelan mengikuti gulir lewat variabel --sp dari useScrollFx.

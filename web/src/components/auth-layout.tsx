@@ -20,7 +20,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <div className="w-full max-w-sm">{children}</div>
         </div>
       </div>
-      <aside className="relative isolate hidden flex-col justify-center gap-6 overflow-hidden border-l p-10 lg:flex dark" aria-label="Ilustrasi waduk">
+      <aside className="relative isolate hidden flex-col justify-center gap-6 overflow-hidden bg-secondary/40 p-10 lg:flex" aria-label="Ilustrasi waduk">
         <Backdrop />
         <div className="relative mx-auto w-full max-w-xl text-foreground">
           <DemoReservoir />

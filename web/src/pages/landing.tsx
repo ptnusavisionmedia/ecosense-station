@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Reveal, useScrollFx, useSpy } from "@/hooks/use-scroll-fx"
-import { ArrowRight, Bell, Check, CloudFog, Cpu, Database, Download, Droplets, FlaskConical, Gauge, LayoutDashboard, Minus, Send, Thermometer, Waves } from "lucide-react"
+import { ArrowRight, Bell, Check, CloudFog, Cpu, Database, Download, Droplets, Moon, Sun, FlaskConical, Gauge, LayoutDashboard, Minus, Send, Thermometer, Waves } from "lucide-react"
 import { Link } from "react-router"
 import { Backdrop } from "@/components/backdrop"
 import { Brand } from "@/components/brand"
@@ -10,6 +10,7 @@ import { Reservoir } from "@/components/reservoir"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Slider } from "@/components/ui/slider"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useTheme } from "@/hooks/use-theme"
 import { useAuth } from "@/lib/auth"
 import { DEFAULT_CFG } from "@/lib/data"
 import { buildModel, levelState, toneClass } from "@/lib/model"
@@ -47,12 +48,12 @@ const FAQ = [
 
 // Judul dua baris: pernyataan putih, penjelasan abu-abu.
 function Heading({ id, title, sub }: { id: string; title: string; sub: string }) {
-  return <Reveal><h2 id={id} className="text-[26px] leading-[1.25] md:text-[32px]">{title}<span className="block text-muted-foreground">{sub}</span></h2></Reveal>
+  return <Reveal className="mx-auto max-w-2xl text-center"><h2 id={id} className="text-[26px] leading-[1.25] md:text-[32px]">{title}<span className="block text-muted-foreground">{sub}</span></h2></Reveal>
 }
 
 function Cell({ title, text, children, className, delay = 0 }: { title: string; text: string; children: ReactNode; className?: string; delay?: number }) {
   return (
-    <Reveal as="article" delay={delay} className={cn("flex min-h-[420px] flex-col justify-between gap-8 bg-background/70 p-6 backdrop-blur-sm transition-colors duration-200 hover:bg-background/90", className)}>
+    <Reveal as="article" delay={delay} className={cn("flex min-h-[420px] flex-col justify-between gap-8 rounded-2xl bg-card p-6 shadow-sm ring-1 ring-black/[0.04] transition-colors duration-200 dark:ring-white/[0.06]", className)}>
       <div className="flex flex-1 flex-col justify-center">{children}</div>
       <p className="max-w-[46ch] text-[15px] leading-relaxed text-muted-foreground"><strong className="font-[510] text-foreground">{title}</strong> {text}</p>
     </Reveal>
@@ -61,6 +62,7 @@ function Cell({ title, text, children, className, delay = 0 }: { title: string; 
 
 // Cuplikan dashboard asli; tab mengganti halaman yang ditampilkan.
 function Product({ lift }: { lift: React.RefObject<HTMLDivElement | null> }) {
+  const { theme } = useTheme()
   const [i, setI] = useState(0)
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const key = (e: React.KeyboardEvent) => {
@@ -71,18 +73,17 @@ function Product({ lift }: { lift: React.RefObject<HTMLDivElement | null> }) {
     tabs.current[n]?.focus()
   }
   return (
-    <div className="relative mt-32 md:mt-20">
-      <div className="absolute -top-[118px] right-2 z-10 md:-top-[187px] md:right-10"><Mascot className="w-32 md:w-52" /></div>
-      <div role="tablist" aria-label="Halaman dashboard" onKeyDown={key} className="relative z-20 mb-4 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+    <div className="relative mt-12 md:mt-16">
+            <div role="tablist" aria-label="Halaman dashboard" onKeyDown={key} className="relative z-20 mb-4 flex justify-start gap-1.5 md:justify-center overflow-x-auto pb-1 [scrollbar-width:none]">
         {SHOTS.map((s, n) => (
           <button key={s.id} ref={(el) => { tabs.current[n] = el }} role="tab" id={`tab-${s.id}`} aria-selected={n === i} aria-controls="cuplikan" tabIndex={n === i ? 0 : -1} onClick={() => setI(n)}
-            className={cn("h-9 shrink-0 rounded-full border px-3.5 text-[13px] transition-colors", n === i ? "border-[#3a3c40] bg-[#222326] text-foreground" : "text-muted-foreground hover:text-foreground")}>{s.label}</button>
+            className={cn("h-9 shrink-0 rounded-full border px-3.5 text-[13px] transition-colors", n === i ? "border-transparent bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}>{s.label}</button>
         ))}
       </div>
-      <div aria-hidden="true" className="absolute inset-x-8 top-[41px] h-10 rounded-t-2xl border border-b-0 opacity-40" />
-      <div aria-hidden="true" className="absolute inset-x-4 top-[45px] h-10 rounded-t-2xl border border-b-0 opacity-70" />
-      <div ref={lift} className="lift"><div id="cuplikan" role="tabpanel" aria-labelledby={`tab-${SHOTS[i].id}`} className="relative aspect-[1440/900] overflow-hidden rounded-xl border bg-[#08090a] [mask-image:linear-gradient(#000_72%,transparent)] md:rounded-2xl">
-        {SHOTS.map((s, n) => <img key={s.id} src={`/shots/${s.id}.webp`} alt={n === i ? s.alt : ""} aria-hidden={n !== i} width={2160} height={1350} loading={n ? "lazy" : "eager"} className={cn("absolute inset-0 size-full transition-opacity duration-300", n === i ? "opacity-100" : "opacity-0")} />)}
+      <div aria-hidden="true" className="absolute inset-x-8 top-[41px] h-10 rounded-t-2xl bg-foreground/[0.04]" />
+      <div aria-hidden="true" className="absolute inset-x-4 top-[45px] h-10 rounded-t-2xl bg-foreground/[0.06]" />
+      <div ref={lift} className="lift"><div id="cuplikan" role="tabpanel" aria-labelledby={`tab-${SHOTS[i].id}`} className="relative aspect-[1440/900] overflow-hidden rounded-xl bg-card shadow-[0_30px_80px_-30px_rgb(0_0_0/.45)] ring-1 ring-border [mask-image:linear-gradient(#000_72%,transparent)] md:rounded-2xl">
+        {SHOTS.flatMap((s, n) => (["dark", "light"] as const).map((t) => <img key={`${s.id}${t}`} src={`/shots/${s.id}${t === "light" ? "-light" : ""}.webp`} alt={n === i && t === theme ? s.alt : ""} aria-hidden={n !== i || t !== theme} width={2160} height={1350} loading={n || t !== theme ? "lazy" : "eager"} className={cn("absolute inset-0 size-full transition-opacity duration-300", n === i && t === theme ? "opacity-100" : "opacity-0")} />))}
       </div></div>
     </div>
   )
@@ -98,14 +99,14 @@ function Flow() {
     return () => clearInterval(id)
   }, [hold])
   return (
-    <ol className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4" onPointerLeave={() => setHold(false)}>
+    <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4" onPointerLeave={() => setHold(false)}>
       {FLOW.map(({ icon: Icon, title, text }, i) => (
         <Reveal as="li" key={title} delay={i * 110} className="relative">
           <div onPointerEnter={() => { setHold(true); setOn(i) }}>
-          <div className={cn("flex h-16 items-center gap-3 rounded-lg border px-5 text-[15px] font-[510] transition-colors duration-500", on === i ? "border-[#4a4d52] bg-[#141516] text-foreground" : "text-muted-foreground")}>
+          <div className={cn("flex h-16 items-center gap-3 rounded-lg px-5 text-[15px] font-[510] transition-colors duration-500", on === i ? "bg-accent text-foreground" : "bg-secondary/60 text-muted-foreground")}>
             <Icon className={cn("size-4 transition-colors duration-500", on === i && "text-[var(--rv-water)]")} aria-hidden="true" />{title}
           </div>
-          {i < FLOW.length - 1 && <ArrowRight className={cn("absolute -right-7 top-6 size-4 transition-colors duration-500 max-lg:hidden", on === i ? "text-foreground" : "text-[#3a3c40]")} aria-hidden="true" />}
+          {i < FLOW.length - 1 && <ArrowRight className={cn("absolute -right-7 top-6 size-4 transition-colors duration-500 max-lg:hidden", on === i ? "text-foreground" : "text-muted-foreground/40")} aria-hidden="true" />}
           <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{text}</p>
           </div>
         </Reveal>
@@ -144,7 +145,7 @@ function TelegramPreview() {
       <p className="mb-3 flex items-center gap-2 text-[13px] text-muted-foreground"><Send className="size-3.5" aria-hidden="true" />Bot EcoSense</p>
       <ul className="grid gap-2">
         {msgs.map(([t, m, ok]) => (
-          <li key={t} className="rounded-xl rounded-tl-sm border bg-card px-4 py-3 text-[13px] leading-relaxed">
+          <li key={t} className="rounded-xl rounded-tl-sm bg-secondary px-4 py-3 text-[13px] leading-relaxed">
             <span className={cn("mr-2 inline-block size-1.5 -translate-y-px rounded-full", ok ? "bg-[var(--eco-ok)]" : "bg-[var(--eco-bad)]")} aria-hidden="true" />{m}
             <span className="mt-1 block text-right text-[11px] text-muted-foreground">{t}</span>
           </li>
@@ -196,16 +197,17 @@ const WRAP = "mx-auto w-full max-w-[1264px] px-5 md:px-8"
 export default function LandingPage() {
   const { user } = useAuth()
   const { root, lift } = useScrollFx()
+  const { theme, toggle } = useTheme()
   const spy = useSpy(["coba", "cara-kerja", "akses", "tanya-jawab"])
   return (
-    <div ref={root} className="dark relative isolate min-h-svh overflow-x-clip bg-background text-foreground [color-scheme:dark]">
+    <div ref={root} className="relative isolate min-h-svh overflow-x-clip bg-background text-foreground">
       <Backdrop fixed />
-      <header className="sticky top-0 z-40 border-b border-transparent bg-transparent backdrop-blur-0 transition-[background-color,border-color,backdrop-filter] duration-300 [[data-scrolled]_&]:border-white/[0.08] [[data-scrolled]_&]:bg-[#0b0b0b]/80 [[data-scrolled]_&]:backdrop-blur-[20px]">
+      <header className="sticky top-0 z-40 bg-transparent transition-[background-color,box-shadow,backdrop-filter] duration-300 [[data-scrolled]_&]:bg-background/80 [[data-scrolled]_&]:shadow-[0_1px_0_0_rgb(127_127_127/.12)] [[data-scrolled]_&]:backdrop-blur-[20px]">
         <div className={cn(WRAP, "flex h-16 items-center justify-between gap-4 md:h-[72px]")}>
           <Brand />
           <nav aria-label="Utama" className="flex items-center text-[13px]">
             {[["#coba", "Coba"], ["#cara-kerja", "Cara kerja"], ["#akses", "Akses"], ["#tanya-jawab", "Tanya jawab"]].map(([h, l]) => <a key={h} href={h} aria-current={spy === h.slice(1) ? "location" : undefined} className="hidden h-10 items-center rounded-full px-3 text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground md:inline-flex">{l}</a>)}
-            <span aria-hidden="true" className="mx-3 hidden h-4 w-px bg-border md:block" />
+            <button type="button" onClick={toggle} aria-label={theme === "dark" ? "Pakai tema terang" : "Pakai tema gelap"} className="mx-1 grid size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground">{theme === "dark" ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}</button>
             {user ? <LinkButton to="/app" className="h-8 px-3.5 text-[13px]">Buka dashboard</LinkButton> : <>
               <Link to="/masuk" className="inline-flex h-10 items-center rounded-full px-3 text-muted-foreground transition-colors hover:text-foreground">Masuk</Link>
               <LinkButton to="/daftar" className="ml-1 h-8 px-3.5 text-[13px]">Daftar</LinkButton>
@@ -215,26 +217,29 @@ export default function LandingPage() {
       </header>
 
       <main className="relative z-10">
-        <section className={cn(WRAP, "pt-20 md:pt-36")}>
-          <h1 className="hero-in max-w-[21ch] text-[40px] leading-[1.04] md:text-[56px]">Tahu kondisi waduk tanpa datang ke lokasi</h1>
-          <p style={{ animationDelay: "90ms" }} className="hero-in mt-5 max-w-[44ch] text-[17px] leading-relaxed text-muted-foreground">EcoSense memantau tinggi dan kualitas air, lalu mengabari Anda saat ada yang tidak wajar.</p>
-          <div style={{ animationDelay: "180ms" }} className="hero-in mt-8 flex flex-wrap items-center gap-3">
-            <LinkButton to={user ? "/app" : "/daftar"} className="h-10 px-[18px] text-[15px]">{user ? "Buka dashboard" : "Buat akun"}</LinkButton>
-            <LinkButton to="/app/statistik" variant="secondary" className="h-10 px-[18px] text-[15px]">Lihat tanpa akun</LinkButton>
+        <section className={cn(WRAP, "pt-20 md:pt-32")}>
+          <div className="flex flex-col items-center text-center">
+            <Mascot className="hero-in mb-6 w-36 md:w-44" />
+            <h1 className="hero-in max-w-[19ch] text-[40px] leading-[1.04] md:text-[60px]">Tahu kondisi waduk tanpa datang ke lokasi</h1>
+            <p style={{ animationDelay: "90ms" }} className="hero-in mt-5 max-w-[46ch] text-[17px] leading-relaxed text-muted-foreground">EcoSense memantau tinggi dan kualitas air, lalu mengabari Anda saat ada yang tidak wajar.</p>
+            <div style={{ animationDelay: "180ms" }} className="hero-in mt-8 flex flex-wrap items-center justify-center gap-3">
+              <LinkButton to={user ? "/app" : "/daftar"} className="h-10 px-[18px] text-[15px]">{user ? "Buka dashboard" : "Buat akun"}</LinkButton>
+              <LinkButton to="/app/statistik" variant="secondary" className="h-10 px-[18px] text-[15px]">Lihat tanpa akun</LinkButton>
+            </div>
           </div>
           <Product lift={lift} />
         </section>
 
         <section aria-label="Yang dipantau" className={cn(WRAP, "pb-24 pt-10 md:pb-32")}>
-          <ul className="grid grid-cols-2 gap-y-6 sm:grid-cols-3 lg:flex lg:justify-between">
+          <ul className="mx-auto grid max-w-3xl grid-cols-2 justify-items-center gap-y-6 sm:grid-cols-3 lg:flex lg:max-w-none lg:justify-between">
             {SENSORS.map(([Icon, n], i) => <Reveal as="li" key={n} delay={i * 70} className="flex items-center gap-2.5 text-[17px] font-[510]"><Icon className="size-[18px] text-muted-foreground" aria-hidden="true" />{n}</Reveal>)}
           </ul>
         </section>
 
-        <section id="coba" aria-labelledby="h-coba" className="scroll-mt-16 border-t py-24 md:py-32">
+        <section id="coba" aria-labelledby="h-coba" className="scroll-mt-16 py-20 md:py-28">
           <div className={WRAP}>
             <Heading id="h-coba" title="Data yang langsung terbaca." sub="Bukan sekadar angka." />
-            <div className="mt-12 grid gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-3">
+            <div className="mt-12 grid gap-4 lg:grid-cols-3">
               <Cell className="lg:col-span-2" delay={0} title="Waduk yang hidup." text="Geser tinggi air dan kekeruhannya. Waduk dan Tirta bereaksi seperti di dashboard."><TryReservoir /></Cell>
               <Cell delay={120} title="Alarm ke Telegram." text="Satu pesan saat alarm aktif, satu saat pulih."><TelegramPreview /></Cell>
               <Cell delay={0} title="Riwayat tersimpan." text="Lihat per jam sampai per bulan, lalu unduh sebagai CSV."><CsvPreview /></Cell>
@@ -243,37 +248,39 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="cara-kerja" aria-labelledby="h-cara" className="scroll-mt-16 border-t py-24 md:py-32">
-          <div className={WRAP}><Heading id="h-cara" title="Dari dasar waduk ke ponsel Anda." sub="Empat langkah, berjalan sendiri." /><Flow /></div>
+        <section id="cara-kerja" aria-labelledby="h-cara" className="scroll-mt-16 py-20 md:py-28">
+          <div className={WRAP}><Heading id="h-cara" title="Dari dasar waduk ke ponsel Anda." sub="Empat langkah, berjalan sendiri." /><div className={cn("mt-10", "rounded-2xl bg-card p-5 shadow-sm ring-1 ring-black/[0.04] dark:ring-white/[0.06] md:p-8")}><Flow /></div></div>
         </section>
 
-        <section id="akses" aria-labelledby="h-akses" className="scroll-mt-16 border-t py-24 md:py-32">
-          <div className={cn(WRAP, "grid gap-12 lg:grid-cols-[1fr_1.5fr]")}>
+        <section id="akses" aria-labelledby="h-akses" className="scroll-mt-16 py-20 md:py-28">
+          <div className={cn(WRAP, "grid gap-10")}>
             <Heading id="h-akses" title="Data mentah tidak terbuka untuk umum." sub="Setiap peran melihat seperlunya." />
-            <Table className="text-[15px]">
+            <div className={cn("mx-auto w-full max-w-3xl", "rounded-2xl bg-card p-5 shadow-sm ring-1 ring-black/[0.04] dark:ring-white/[0.06] md:p-8")}><Table className="text-[15px]">
               <TableHeader><TableRow><TableHead><span className="sr-only">Fitur</span></TableHead>{["Tamu", "Member", "Admin"].map((r) => <TableHead key={r} className="w-20 text-center text-muted-foreground">{r}</TableHead>)}</TableRow></TableHeader>
-              <TableBody>{ACCESS.map(([l, ...v]) => <TableRow key={l}><TableCell className="whitespace-normal py-3.5 pl-0">{l}</TableCell>{v.map((ok, i) => <TableCell key={i} className="text-center">{ok ? <Check className="mx-auto size-4" role="img" aria-label="Bisa" /> : <Minus className="mx-auto size-4 text-[#4a4d52]" role="img" aria-label="Tidak bisa" />}</TableCell>)}</TableRow>)}</TableBody>
-            </Table>
+              <TableBody>{ACCESS.map(([l, ...v]) => <TableRow key={l}><TableCell className="whitespace-normal py-3.5">{l}</TableCell>{v.map((ok, i) => <TableCell key={i} className="text-center">{ok ? <Check className="mx-auto size-4" role="img" aria-label="Bisa" /> : <Minus className="mx-auto size-4 text-muted-foreground/50" role="img" aria-label="Tidak bisa" />}</TableCell>)}</TableRow>)}</TableBody>
+            </Table></div>
           </div>
         </section>
 
-        <section id="tanya-jawab" aria-labelledby="h-faq" className="scroll-mt-16 border-t py-24 md:py-32">
-          <div className={cn(WRAP, "grid gap-12 lg:grid-cols-[1fr_1.5fr]")}>
+        <section id="tanya-jawab" aria-labelledby="h-faq" className="scroll-mt-16 py-20 md:py-28">
+          <div className={cn(WRAP, "grid gap-10")}>
             <Heading id="h-faq" title="Tanya jawab." sub="Hal yang sering ditanyakan." />
-            <Accordion>{FAQ.map(([q, a]) => <AccordionItem key={q} value={q}><AccordionTrigger className="py-4 text-[15px] font-[510]">{q}</AccordionTrigger><AccordionContent className="max-w-[65ch] pb-5 text-[15px] leading-relaxed text-muted-foreground">{a}</AccordionContent></AccordionItem>)}</Accordion>
+            <Accordion className={cn("mx-auto w-full max-w-3xl", "rounded-2xl bg-card p-5 shadow-sm ring-1 ring-black/[0.04] dark:ring-white/[0.06] md:p-8")}>{FAQ.map(([q, a]) => <AccordionItem key={q} value={q}><AccordionTrigger className="py-4 text-[15px] font-[510]">{q}</AccordionTrigger><AccordionContent className="max-w-[65ch] pb-5 text-[15px] leading-relaxed text-muted-foreground">{a}</AccordionContent></AccordionItem>)}</Accordion>
           </div>
         </section>
 
-        <section className="border-t py-28 md:py-40">
-          <div className={cn(WRAP, "flex flex-wrap items-end justify-between gap-10")}>
-            <div><h2 className="max-w-[16ch] text-[36px] leading-[1.06] md:text-[56px]">Waduk Anda, selalu dalam pandangan</h2>
-              <div className="mt-8 flex flex-wrap gap-3"><LinkButton to={user ? "/app" : "/daftar"} className="h-10 px-[18px] text-[15px]">{user ? "Buka dashboard" : "Buat akun"}</LinkButton><LinkButton to="/masuk" variant="secondary" className="h-10 px-[18px] text-[15px]">Masuk</LinkButton></div></div>
-            <Reveal delay={150}><Mascot mood="senang" level={76} className="w-44 md:w-64" /></Reveal>
+        <section className="py-16 md:py-24">
+          <div className={cn(WRAP)}>
+            <Reveal className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-black/[0.04] dark:ring-white/[0.06] md:p-8 mx-auto flex max-w-3xl flex-col items-center gap-6 py-12 text-center md:py-16">
+              <Mascot mood="senang" level={76} className="w-40 md:w-52" />
+              <h2 className="max-w-[18ch] text-[32px] leading-[1.08] md:text-[44px]">Waduk Anda, selalu dalam pandangan</h2>
+              <div className="flex flex-wrap justify-center gap-3"><LinkButton to={user ? "/app" : "/daftar"} className="h-10 px-[18px] text-[15px]">{user ? "Buka dashboard" : "Buat akun"}</LinkButton><LinkButton to="/masuk" variant="secondary" className="h-10 px-[18px] text-[15px]">Masuk</LinkButton></div>
+            </Reveal>
           </div>
         </section>
       </main>
 
-      <footer className="border-t bg-background/60 py-10 backdrop-blur-sm">
+      <footer className="py-10">
         <div className={cn(WRAP, "flex flex-wrap items-center justify-between gap-6 text-[13px] text-muted-foreground")}>
           <Brand />
           <nav aria-label="Kaki halaman" className="flex flex-wrap gap-x-6">{[["/app/statistik", "Statistik"], ["/masuk", "Masuk"], ["/daftar", "Daftar"]].map(([to, l]) => <Link key={to} to={to} className="inline-flex min-h-10 items-center transition-colors hover:text-foreground">{l}</Link>)}</nav>
