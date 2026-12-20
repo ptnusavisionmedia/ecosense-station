@@ -52,16 +52,18 @@ export function OverviewPage() {
             <Reservoir m={m} />
           </div>
           <div className="grid gap-2 text-sm text-muted-foreground">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
               <label htmlFor="try" className="font-medium">Coba: geser tinggi air</label>
-              <div className="flex items-center gap-2">
-                <output className="text-right font-semibold tabular-nums text-foreground">
-                  {tryPct !== null ? `${fmt((tryPct / 100) * cfg.reservoir_height_cm, 0)} cm (contoh)` : "data langsung"}
-                </output>
-                {tryPct !== null && <Button size="sm" variant="outline" onClick={() => setTryPct(null)}>Pakai data langsung</Button>}
-              </div>
+              <output className="text-right font-semibold tabular-nums text-foreground">
+                {tryPct !== null ? `${fmt((tryPct / 100) * cfg.reservoir_height_cm, 0)} cm (contoh)` : "data langsung"}
+              </output>
             </div>
             <Slider id="try" min={0} max={100} step={1} value={[sliderVal]} onValueChange={(v) => setTryPct(Array.isArray(v) ? v[0] : v)} aria-label="Contoh tinggi air" />
+            <div className="flex min-h-8 items-center justify-between gap-2 text-xs">
+              {tryPct !== null
+                ? <><span>Contoh saja, data asli tidak berubah.</span><Button size="sm" variant="outline" onClick={() => setTryPct(null)}>Pakai data langsung</Button></>
+                : <span>Geser untuk melihat waduk saat kosong atau meluap.</span>}
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -74,8 +76,8 @@ export function OverviewPage() {
           <p className="text-muted-foreground tabular-nums">
             {isNum(m.waterCm) ? `${fmt(m.waterCm, 1)} dari ${fmt(m.reservoirCm, 0)} cm` : "Menunggu data dari perangkat"}
           </p>
-          <p className={cn("mb-3 mt-2 flex items-center gap-1.5 font-semibold", toneClass[st.tone])}>
-            <ToneIcon tone={st.tone} className="size-[18px]" />
+          <p className={cn("mb-3 mt-2 flex items-start gap-1.5 pr-28 font-semibold leading-snug", toneClass[st.tone])}>
+            <ToneIcon tone={st.tone} className="mt-0.5 size-[18px] shrink-0" />
             {st.text}
           </p>
           <div className="border-t pt-1.5" data-tour="metrics">

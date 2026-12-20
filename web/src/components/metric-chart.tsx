@@ -74,9 +74,10 @@ export function MetricChart({ rows, field, label, unit = "", digits = 1, safe, h
       markArea.push([{ yAxis: safe.lo ?? "min", itemStyle: { color: ok, opacity: 0.1 } }, { yAxis: safe.hi ?? "max" }])
     }
     const markLine: unknown[] = []
-    for (const v of [safe?.lo, safe?.hi]) {
+    // Batas atas dilabeli di atas garisnya, batas bawah di bawah garisnya, supaya tidak menimpa data.
+    for (const [v, pos] of [[safe?.lo, "insideEndBottom"], [safe?.hi, "insideEndTop"]] as const) {
       if (v === undefined) continue
-      markLine.push({ yAxis: v, lineStyle: { color: ok, type: "dashed", width: 1, opacity: 0.65 }, label: { show: true, position: "insideEndTop", color: text, fontSize: 10, formatter: () => `batas ${fmt(v, digits)}` } })
+      markLine.push({ yAxis: v, lineStyle: { color: ok, type: "dashed", width: 1, opacity: 0.65 }, label: { show: true, position: pos, color: text, fontSize: 10, formatter: () => `batas ${fmt(v, digits)}` } })
     }
     if (hoverT !== null) markLine.push({ xAxis: hoverT, lineStyle: { color: text, type: "solid", width: 1, opacity: 0.7 }, label: { show: false } })
     const edge = (v: number) => ({ symbol: "circle", symbolSize: 5, itemStyle: { color: outside(v) ? bad : line }, label: { show: true, color: text, fontSize: 10, formatter: () => fmt(v, digits), position: "top" as const, distance: 3 } })
