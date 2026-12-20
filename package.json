@@ -1,0 +1,14 @@
+{
+  "name": "ecosense-station",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test supabase/tests/",
+    "web": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "web:install": "npm --prefix web install"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

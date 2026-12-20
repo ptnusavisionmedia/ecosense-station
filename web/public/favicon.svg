@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256">
+  <title>EcoSense mark</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M58 0 L198 0 C230.033 0 256 25.967 256 58 L256 198 C256 230.033 230.033 256 198 256 L58 256 C25.967 256 0 230.033 0 198 L0 58 C0 25.967 25.967 0 58 0 Z" fill="#5e6ad2"/>
+    <path d="M128 38 C128 38 70 100 70 152 C70 184.033 95.967 210 128 210 C160.033 210 186 184.033 186 152 C186 100 128 38 128 38 Z" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M70 152 C88 138 108 166 128 152 C148 138 168 166 186 152 C186 184.033 160.033 210 128 210 C95.967 210 70 184.033 70 152 Z" fill="#ffffff"/>
+  </g>
+</svg>

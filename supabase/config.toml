@@ -1,0 +1,18 @@
+# Konfigurasi Supabase CLI (lokal & deploy). project_id hanya nama lokal.
+project_id = "ecosense-station"
+
+[api]
+enabled = true
+
+[db]
+major_version = 17
+
+# Perangkat dan Telegram memakai rahasia sendiri, bukan JWT Supabase.
+[functions.ingest]
+verify_jwt = false
+
+[functions.telegram]
+verify_jwt = false
+
+[functions.watchdog]
+verify_jwt = false

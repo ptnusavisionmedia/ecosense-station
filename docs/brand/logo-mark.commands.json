@@ -1,0 +1,15 @@
+[
+  {"command":"file.new","params":{"name":"EcoSense mark","width":256,"height":256,"units":"Points","backgroundContents":"transparent"}},
+  {"command":"shape.rectangle","params":{"x":0,"y":0,"width":256,"height":256,"radius":58}},
+  {"command":"paint.setFill","params":{"color":"#5e6ad2"}},
+  {"command":"paint.setStroke","params":{"none":true}},
+  {"command":"path.create","params":{"d":"M128 38 C128 38 70 100 70 152 A58 58 0 0 0 186 152 C186 100 128 38 128 38 Z","closed":true}},
+  {"command":"paint.setFill","params":{"none":true}},
+  {"command":"paint.setStroke","params":{"color":"#ffffff"}},
+  {"command":"stroke.set","params":{"weight":10,"join":"round","cap":"round"}},
+  {"command":"path.create","params":{"d":"M70 152 C88 138 108 166 128 152 C148 138 168 166 186 152 A58 58 0 0 1 70 152 Z","closed":true}},
+  {"command":"paint.setFill","params":{"color":"#ffffff"}},
+  {"command":"paint.setStroke","params":{"none":true}},
+  {"command":"document.export","params":{"path":"D:/Usyup/Project/EcoSense-Station/web/public/brand/logo-mark.svg","format":"svg"}},
+  {"command":"document.export","params":{"path":"D:/Usyup/Project/EcoSense-Station/web/public/brand/logo-mark-512.png","format":"png","rect":[0,0,256,256]}}
+]

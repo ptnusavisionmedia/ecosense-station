@@ -3,3 +3,11 @@ backend/.env
 backend/data/
 *.log
 .DS_Store
+supabase/.temp/
+supabase/.branches/
+.env
+.env.*
+!.env.example
+web/dist/
+
+.vercel
