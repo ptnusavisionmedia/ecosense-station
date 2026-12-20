@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import { Reveal, useScrollFx, useSpy } from "@/hooks/use-scroll-fx"
 import { ArrowRight, Bell, Check, CloudFog, Cpu, Database, Download, Droplets, FlaskConical, Gauge, LayoutDashboard, Minus, Send, Thermometer, Waves } from "lucide-react"
 import { Link } from "react-router"
 import { Brand } from "@/components/brand"
@@ -45,20 +46,20 @@ const FAQ = [
 
 // Judul dua baris: pernyataan putih, penjelasan abu-abu.
 function Heading({ id, title, sub }: { id: string; title: string; sub: string }) {
-  return <h2 id={id} className="text-[26px] leading-[1.25] md:text-[32px]">{title}<span className="block text-muted-foreground">{sub}</span></h2>
+  return <Reveal><h2 id={id} className="text-[26px] leading-[1.25] md:text-[32px]">{title}<span className="block text-muted-foreground">{sub}</span></h2></Reveal>
 }
 
-function Cell({ title, text, children, className }: { title: string; text: string; children: ReactNode; className?: string }) {
+function Cell({ title, text, children, className, delay = 0 }: { title: string; text: string; children: ReactNode; className?: string; delay?: number }) {
   return (
-    <article className={cn("flex min-h-[420px] flex-col justify-between gap-8 bg-background p-6 transition-colors duration-200 hover:bg-[#0c0d0e]", className)}>
+    <Reveal as="article" delay={delay} className={cn("flex min-h-[420px] flex-col justify-between gap-8 bg-background p-6 transition-colors duration-200 hover:bg-[#0c0d0e]", className)}>
       <div className="flex flex-1 flex-col justify-center">{children}</div>
       <p className="max-w-[46ch] text-[15px] leading-relaxed text-muted-foreground"><strong className="font-[510] text-foreground">{title}</strong> {text}</p>
-    </article>
+    </Reveal>
   )
 }
 
 // Cuplikan dashboard asli; tab mengganti halaman yang ditampilkan.
-function Product() {
+function Product({ lift }: { lift: React.RefObject<HTMLDivElement | null> }) {
   const [i, setI] = useState(0)
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const key = (e: React.KeyboardEvent) => {
@@ -79,9 +80,9 @@ function Product() {
       </div>
       <div aria-hidden="true" className="absolute inset-x-8 top-[41px] h-10 rounded-t-2xl border border-b-0 opacity-40" />
       <div aria-hidden="true" className="absolute inset-x-4 top-[45px] h-10 rounded-t-2xl border border-b-0 opacity-70" />
-      <div id="cuplikan" role="tabpanel" aria-labelledby={`tab-${SHOTS[i].id}`} className="relative aspect-[1440/900] overflow-hidden rounded-xl border bg-[#08090a] [mask-image:linear-gradient(#000_72%,transparent)] md:rounded-2xl">
+      <div ref={lift} className="lift"><div id="cuplikan" role="tabpanel" aria-labelledby={`tab-${SHOTS[i].id}`} className="relative aspect-[1440/900] overflow-hidden rounded-xl border bg-[#08090a] [mask-image:linear-gradient(#000_72%,transparent)] md:rounded-2xl">
         {SHOTS.map((s, n) => <img key={s.id} src={`/shots/${s.id}.webp`} alt={n === i ? s.alt : ""} aria-hidden={n !== i} width={2160} height={1350} loading={n ? "lazy" : "eager"} className={cn("absolute inset-0 size-full transition-opacity duration-300", n === i ? "opacity-100" : "opacity-0")} />)}
-      </div>
+      </div></div>
     </div>
   )
 }
@@ -98,13 +99,15 @@ function Flow() {
   return (
     <ol className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4" onPointerLeave={() => setHold(false)}>
       {FLOW.map(({ icon: Icon, title, text }, i) => (
-        <li key={title} className="relative" onPointerEnter={() => { setHold(true); setOn(i) }}>
+        <Reveal as="li" key={title} delay={i * 110} className="relative">
+          <div onPointerEnter={() => { setHold(true); setOn(i) }}>
           <div className={cn("flex h-16 items-center gap-3 rounded-lg border px-5 text-[15px] font-[510] transition-colors duration-500", on === i ? "border-[#4a4d52] bg-[#141516] text-foreground" : "text-muted-foreground")}>
             <Icon className={cn("size-4 transition-colors duration-500", on === i && "text-[var(--rv-water)]")} aria-hidden="true" />{title}
           </div>
           {i < FLOW.length - 1 && <ArrowRight className={cn("absolute -right-7 top-6 size-4 transition-colors duration-500 max-lg:hidden", on === i ? "text-foreground" : "text-[#3a3c40]")} aria-hidden="true" />}
           <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{text}</p>
-        </li>
+          </div>
+        </Reveal>
       ))}
     </ol>
   )
@@ -191,13 +194,16 @@ const WRAP = "mx-auto w-full max-w-[1264px] px-5 md:px-8"
 
 export default function LandingPage() {
   const { user } = useAuth()
+  const { root, lift } = useScrollFx()
+  const spy = useSpy(["coba", "cara-kerja", "akses", "tanya-jawab"])
   return (
-    <div className="dark min-h-svh overflow-x-clip bg-background text-foreground [color-scheme:dark]">
-      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0b0b0b]/80 backdrop-blur-[20px]">
+    <div ref={root} className="dark min-h-svh overflow-x-clip bg-background text-foreground [color-scheme:dark]">
+      <div aria-hidden="true" className="scroll-bar pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 bg-[var(--rv-water)]" />
+      <header className="sticky top-0 z-40 border-b border-transparent bg-transparent backdrop-blur-0 transition-[background-color,border-color,backdrop-filter] duration-300 [[data-scrolled]_&]:border-white/[0.08] [[data-scrolled]_&]:bg-[#0b0b0b]/80 [[data-scrolled]_&]:backdrop-blur-[20px]">
         <div className={cn(WRAP, "flex h-16 items-center justify-between gap-4 md:h-[72px]")}>
           <Brand />
           <nav aria-label="Utama" className="flex items-center text-[13px]">
-            {[["#coba", "Coba"], ["#cara-kerja", "Cara kerja"], ["#akses", "Akses"], ["#tanya-jawab", "Tanya jawab"]].map(([h, l]) => <a key={h} href={h} className="hidden h-10 items-center rounded-full px-3 text-muted-foreground transition-colors hover:text-foreground md:inline-flex">{l}</a>)}
+            {[["#coba", "Coba"], ["#cara-kerja", "Cara kerja"], ["#akses", "Akses"], ["#tanya-jawab", "Tanya jawab"]].map(([h, l]) => <a key={h} href={h} aria-current={spy === h.slice(1) ? "location" : undefined} className="hidden h-10 items-center rounded-full px-3 text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground md:inline-flex">{l}</a>)}
             <span aria-hidden="true" className="mx-3 hidden h-4 w-px bg-border md:block" />
             {user ? <LinkButton to="/app" className="h-8 px-3.5 text-[13px]">Buka dashboard</LinkButton> : <>
               <Link to="/masuk" className="inline-flex h-10 items-center rounded-full px-3 text-muted-foreground transition-colors hover:text-foreground">Masuk</Link>
@@ -209,18 +215,18 @@ export default function LandingPage() {
 
       <main>
         <section className={cn(WRAP, "pt-20 md:pt-36")}>
-          <h1 className="max-w-[21ch] text-[40px] leading-[1.04] md:text-[56px]">Tahu kondisi waduk tanpa datang ke lokasi</h1>
-          <p className="mt-5 max-w-[44ch] text-[17px] leading-relaxed text-muted-foreground">EcoSense memantau tinggi dan kualitas air, lalu mengabari Anda saat ada yang tidak wajar.</p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <h1 className="hero-in max-w-[21ch] text-[40px] leading-[1.04] md:text-[56px]">Tahu kondisi waduk tanpa datang ke lokasi</h1>
+          <p style={{ animationDelay: "90ms" }} className="hero-in mt-5 max-w-[44ch] text-[17px] leading-relaxed text-muted-foreground">EcoSense memantau tinggi dan kualitas air, lalu mengabari Anda saat ada yang tidak wajar.</p>
+          <div style={{ animationDelay: "180ms" }} className="hero-in mt-8 flex flex-wrap items-center gap-3">
             <LinkButton to={user ? "/app" : "/daftar"} className="h-10 px-[18px] text-[15px]">{user ? "Buka dashboard" : "Buat akun"}</LinkButton>
             <LinkButton to="/app/statistik" variant="secondary" className="h-10 px-[18px] text-[15px]">Lihat tanpa akun</LinkButton>
           </div>
-          <Product />
+          <Product lift={lift} />
         </section>
 
         <section aria-label="Yang dipantau" className={cn(WRAP, "pb-24 pt-10 md:pb-32")}>
           <ul className="grid grid-cols-2 gap-y-6 sm:grid-cols-3 lg:flex lg:justify-between">
-            {SENSORS.map(([Icon, n]) => <li key={n} className="flex items-center gap-2.5 text-[17px] font-[510]"><Icon className="size-[18px] text-muted-foreground" aria-hidden="true" />{n}</li>)}
+            {SENSORS.map(([Icon, n], i) => <Reveal as="li" key={n} delay={i * 70} className="flex items-center gap-2.5 text-[17px] font-[510]"><Icon className="size-[18px] text-muted-foreground" aria-hidden="true" />{n}</Reveal>)}
           </ul>
         </section>
 
@@ -228,10 +234,10 @@ export default function LandingPage() {
           <div className={WRAP}>
             <Heading id="h-coba" title="Data yang langsung terbaca." sub="Bukan sekadar angka." />
             <div className="mt-12 grid gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-3">
-              <Cell className="lg:col-span-2" title="Waduk yang hidup." text="Geser tinggi air dan kekeruhannya. Waduk dan Tirta bereaksi seperti di dashboard."><TryReservoir /></Cell>
-              <Cell title="Alarm ke Telegram." text="Satu pesan saat alarm aktif, satu saat pulih."><TelegramPreview /></Cell>
-              <Cell title="Riwayat tersimpan." text="Lihat per jam sampai per bulan, lalu unduh sebagai CSV."><CsvPreview /></Cell>
-              <Cell className="lg:col-span-2" title="Grafik yang saling terhubung." text="Arahkan kursor ke satu grafik, semuanya menunjuk waktu yang sama."><LinkedPreview /></Cell>
+              <Cell className="lg:col-span-2" delay={0} title="Waduk yang hidup." text="Geser tinggi air dan kekeruhannya. Waduk dan Tirta bereaksi seperti di dashboard."><TryReservoir /></Cell>
+              <Cell delay={120} title="Alarm ke Telegram." text="Satu pesan saat alarm aktif, satu saat pulih."><TelegramPreview /></Cell>
+              <Cell delay={0} title="Riwayat tersimpan." text="Lihat per jam sampai per bulan, lalu unduh sebagai CSV."><CsvPreview /></Cell>
+              <Cell className="lg:col-span-2" delay={120} title="Grafik yang saling terhubung." text="Arahkan kursor ke satu grafik, semuanya menunjuk waktu yang sama."><LinkedPreview /></Cell>
             </div>
           </div>
         </section>
@@ -261,7 +267,7 @@ export default function LandingPage() {
           <div className={cn(WRAP, "flex flex-wrap items-end justify-between gap-10")}>
             <div><h2 className="max-w-[16ch] text-[36px] leading-[1.06] md:text-[56px]">Waduk Anda, selalu dalam pandangan</h2>
               <div className="mt-8 flex flex-wrap gap-3"><LinkButton to={user ? "/app" : "/daftar"} className="h-10 px-[18px] text-[15px]">{user ? "Buka dashboard" : "Buat akun"}</LinkButton><LinkButton to="/masuk" variant="secondary" className="h-10 px-[18px] text-[15px]">Masuk</LinkButton></div></div>
-            <Mascot mood="senang" level={76} className="w-44 md:w-64" />
+            <Reveal delay={150}><Mascot mood="senang" level={76} className="w-44 md:w-64" /></Reveal>
           </div>
         </section>
       </main>

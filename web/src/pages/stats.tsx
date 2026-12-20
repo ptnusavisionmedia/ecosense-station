@@ -67,8 +67,8 @@ export function StatsPage() {
       ) : (
         <>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-4">
-            {kpis.map((k) => (
-              <Card key={k.label}><CardContent className="grid gap-1"><p className="text-sm text-muted-foreground">{k.label}</p><p className="text-2xl font-bold tabular-nums">{k.value}</p></CardContent></Card>
+            {kpis.map((k, i) => (
+              <Card key={k.label} className="animate-in duration-500 fade-in-0 slide-in-from-bottom-3 fill-mode-backwards" style={{ animationDelay: `${i * 60}ms` }}><CardContent className="grid gap-1"><p className="text-sm text-muted-foreground">{k.label}</p><p className="text-2xl font-bold tabular-nums">{k.value}</p></CardContent></Card>
             ))}
           </div>
           <Card>

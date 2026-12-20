@@ -153,6 +153,18 @@ html { scroll-behavior: smooth; }
 body { font-feature-settings: "cv01", "ss03"; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { letter-spacing: -0.022em; font-weight: 590; text-wrap: balance; }
 ::selection { background: rgb(47 143 211 / .35); }
+/* Animasi gulir: bagian muncul bertahap (lihat hooks/use-scroll-fx.tsx). */
+.hero-in { animation: hero-in .9s cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s cubic-bezier(.23, 1, .32, 1) var(--d, 0ms), transform .8s cubic-bezier(.23, 1, .32, 1) var(--d, 0ms); }
+.reveal[data-in] { opacity: 1; transform: none; }
+.lift { transform: perspective(1500px) rotateX(calc((1 - var(--p, 1)) * 10deg)) translateY(calc((1 - var(--p, 1)) * 28px)) scale(calc(.93 + var(--p, 1) * .07)); transform-origin: 50% 0; will-change: transform; }
+.scroll-bar { transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+  .lift { transform: none; }
+  .hero-in { animation: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

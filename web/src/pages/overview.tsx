@@ -35,6 +35,8 @@ function Row({ label, value, rows, field, tone, note, children }: { label: strin
   )
 }
 
+const ENTER = "animate-in duration-500 fade-in-0 slide-in-from-bottom-3 fill-mode-backwards"
+
 export function OverviewPage() {
   const { cfg, latest, rows, hoverT, online, tryPct, setTryPct } = useDash()
   const hist = hoverT !== null && rows.length ? rows[nearestIndex(rows, hoverT)] : null
@@ -49,7 +51,7 @@ export function OverviewPage() {
   return (
     <div className="grid gap-4">
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
-      <Card>
+      <Card className={ENTER}>
         <CardContent className="grid gap-3">
           <div className="overflow-hidden rounded-lg">
             <Reservoir m={m} />
@@ -69,7 +71,7 @@ export function OverviewPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className={ENTER} style={{ animationDelay: "70ms" }}>
         <CardContent className="relative grid gap-1">
           <Mascot mood={moodOf(m, st)} level={p ?? 0} className="absolute right-2 -top-2 w-36" />
           <p className="text-sm font-medium text-muted-foreground">Isi waduk</p>
@@ -96,7 +98,7 @@ export function OverviewPage() {
         </CardContent>
       </Card>
     </div>
-    <DayStrip />
+    <div className={ENTER} style={{ animationDelay: "140ms" }}><DayStrip /></div>
     </div>
   )
 }
