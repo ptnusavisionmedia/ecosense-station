@@ -157,3 +157,9 @@ export function usageFromVolumes(volumes) {
   }
   return total;
 }
+
+// "/start ABC123", "/start@NamaBot abc123" -> "ABC123"; tanpa kode -> null.
+export function parseStartCode(text) {
+  const m = /^\/start(?:@\w+)?\s+([A-Za-z0-9]{6,16})\s*$/.exec(String(text ?? "").trim());
+  return m ? m[1].toUpperCase() : null;
+}

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   parseReading, computeAlarms, diffAlarms, usageFromVolumes, isOnline,
-  alarmMessage, statusMessage, historyMessage, ValidationError, DEFAULT_CONFIG,
+  alarmMessage, statusMessage, historyMessage, ValidationError, DEFAULT_CONFIG, parseStartCode,
 } from "../functions/_shared/logic.js";
 
 const base = { deviceId: "ecosense-01", waterHeightCm: 100, ph: 7, turbidityNtu: 10 };
@@ -75,4 +75,15 @@ test("pesan: teks Indonesia tanpa crash untuk data kosong/null", () => {
   assert.match(s, /pH: n\/a/);
   assert.match(historyMessage([]), /Belum ada data/);
   assert.match(historyMessage([{ water_height_cm: 10, ph: null }]), /pH: belum ada data valid/);
+});
+
+test("parseStartCode: kode dari tautan t.me, tanpa kode, dan input aneh", () => {
+  assert.equal(parseStartCode("/start ab12cd34ef"), "AB12CD34EF");
+  assert.equal(parseStartCode("/start@EcoBot  AB12CD34EF "), "AB12CD34EF");
+  assert.equal(parseStartCode("/start"), null);
+  assert.equal(parseStartCode("/start abc"), null);
+  assert.equal(parseStartCode("/start ab12 cd34"), null);
+  assert.equal(parseStartCode("/start 'or 1=1--"), null);
+  assert.equal(parseStartCode("/status ABCDEFGH"), null);
+  assert.equal(parseStartCode(undefined), null);
 });
