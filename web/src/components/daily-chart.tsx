@@ -44,8 +44,8 @@ export function DailyChart({ days, series, unit = "", digits = 1, height, label 
     const c = chart.current
     if (!c) return
     const dark = theme === "dark"
-    const text = dark ? "#9bb0c0" : "#4a6073"
-    const grid = dark ? "#1f3345" : "#e3eaef"
+    const text = dark ? "#8a8f98" : "#5f636b"
+    const grid = dark ? "#1c1d1f" : "#e8e9eb"
     const xs = days.map((d) => d.day)
     const out: unknown[] = []
     series.forEach((s, i) => {
@@ -69,7 +69,7 @@ export function DailyChart({ days, series, unit = "", digits = 1, height, label 
         grid: { left: 44, right: 12, top: 16, bottom: 28 },
         tooltip: {
           trigger: "axis", confine: true, axisPointer: { type: "shadow", shadowStyle: { opacity: 0.08 } },
-          backgroundColor: dark ? "#e8f0f5" : "#0f2a3d", borderWidth: 0, textStyle: { color: dark ? "#0b1620" : "#fff", fontSize: 12 },
+          backgroundColor: dark ? "#1f2022" : "#17181a", borderWidth: 0, textStyle: { color: "#f7f8f8", fontSize: 12 },
           formatter: (p: unknown) => {
             const items = (p as { dataIndex: number; seriesName: string; value: number | null; marker: string }[]).filter((x) => !x.seriesName.startsWith("_"))
             if (!items.length) return ""

@@ -28,5 +28,5 @@ Detail di `README.md` dan `supabase/README.md`.
 
 ## Tampilan
 
-Komponen shadcn/ui (Tailwind) dan grafik Apache ECharts. Terang atau gelap mengikuti sistem atau tombol tema. Kontras teks minimal 4,5:1, target sentuh minimal 44 px,
+Komponen shadcn/ui (Tailwind) dan grafik Apache ECharts. Gaya mengikuti linear.app: netral, garis tipis, tombol pil, dan warna hanya untuk air dan status. Landing selalu gelap; dashboard bisa terang atau gelap lewat tombol tema. Tangkapan layar di `web/public/shots` diambil dari dashboard mode contoh; ambil ulang bila tampilannya berubah. Kontras teks minimal 4,5:1, target sentuh minimal 44 px,
 `prefers-reduced-motion` dihormati, grafik punya padanan tabel dan unduhan CSV (grafik kanvas tidak bisa dioperasikan dengan keyboard).

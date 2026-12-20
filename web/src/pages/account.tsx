@@ -70,7 +70,7 @@ export function AccountPage() {
             <span className="font-semibold">{user?.email}</span>
             <Badge variant={role === "admin" ? "default" : "secondary"}>{role === "admin" ? "Admin" : "Member"}</Badge>
           </div>
-          <Button variant="outline" onClick={async () => { await signOut(); nav("/", { replace: true }) }}><LogOut aria-hidden="true" />Keluar</Button>
+          <Button variant="outline" className="h-9" onClick={async () => { await signOut(); nav("/", { replace: true }) }}><LogOut aria-hidden="true" />Keluar</Button>
         </CardContent>
       </Card>
 

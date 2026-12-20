@@ -14,8 +14,8 @@ export function LogoMark({ className = "size-6" }: { className?: string }) {
 
 export function Brand({ to = "/" }: { to?: string }) {
   return (
-    <Link to={to} className="inline-flex min-h-10 items-center gap-2.5 font-semibold tracking-tight">
-      <LogoMark className="size-7" />
+    <Link to={to} className="inline-flex min-h-10 items-center gap-2.5 text-[15px] font-[590] tracking-tight">
+      <LogoMark className="size-6" />
       EcoSense Station
     </Link>
   )

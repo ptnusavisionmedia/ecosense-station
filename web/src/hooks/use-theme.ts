@@ -1,21 +1,24 @@
-import { useCallback, useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 
 export type Theme = "light" | "dark"
 
-
-export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(() => (document.documentElement.classList.contains("dark") ? "dark" : "light"))
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark")
-  }, [theme])
-  const setTheme = useCallback((t: Theme) => {
-    try {
-      localStorage.setItem("ecosense.theme", t)
-    } catch {
-      /* penyimpanan dinonaktifkan */
-    }
-    setThemeState(t)
-  }, [])
-  return { theme, setTheme, toggle: () => setTheme(theme === "dark" ? "light" : "dark") }
+// Satu sumber: kelas "dark" di <html>. Semua pemakai (sidebar, grafik, menu) ikut berubah bersamaan.
+const read = (): Theme => (document.documentElement.classList.contains("dark") ? "dark" : "light")
+const subscribe = (cb: () => void) => {
+  const mo = new MutationObserver(cb)
+  mo.observe(document.documentElement, { attributeFilter: ["class"] })
+  return () => mo.disconnect()
+}
+const setTheme = (t: Theme) => {
+  try {
+    localStorage.setItem("ecosense.theme", t)
+  } catch {
+    /* penyimpanan dinonaktifkan */
+  }
+  document.documentElement.classList.toggle("dark", t === "dark")
 }
 
+export function useTheme() {
+  const theme = useSyncExternalStore(subscribe, read)
+  return { theme, setTheme, toggle: () => setTheme(read() === "dark" ? "light" : "dark") }
+}

@@ -1,9 +1,8 @@
-import { BarChart3, Bell, History, LayoutDashboard, Lock, LogIn, Moon, Settings, Sun, UserRound } from "lucide-react"
-import { Link, NavLink, useLocation } from "react-router"
+import { BarChart3, Bell, History, LayoutDashboard, Lock, LogOut, Moon, Search, Settings, Sun, UserRound } from "lucide-react"
+import { Link, NavLink, useLocation, useNavigate } from "react-router"
 import { Brand } from "@/components/brand"
-import { LiveBadge } from "@/components/status"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { openCommandMenu } from "@/components/command-menu"
+import { LinkButton } from "@/components/link-button"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 import { useAuth, type Role } from "@/lib/auth"
 import { useDash } from "@/lib/dashboard"
@@ -27,16 +26,27 @@ const GROUPS: { label: string; items: Item[] }[] = [
 const allowed = (min: Item["min"], role: Role) => min === "guest" || (min === "member" ? role !== "guest" : role === "admin")
 
 export function AppSidebar() {
-  const { role, user } = useAuth()
+  const { role, user, signOut } = useAuth()
+  const nav = useNavigate()
   const { events } = useDash()
   const { theme, toggle } = useTheme()
   const { setOpenMobile } = useSidebar()
   const loc = useLocation()
+  const logout = async () => {
+    nav("/", { replace: true })
+    await signOut()
+  }
   const active = role === "guest" ? 0 : events.filter((e) => e.end === null).length
 
   return (
-    <Sidebar>
-      <SidebarHeader><div className="px-2 py-1.5"><Brand to="/" /></div></SidebarHeader>
+    <Sidebar variant="inset">
+      <SidebarHeader>
+        <div className="px-1 text-sm"><Brand to="/" /></div>
+        <button type="button" onClick={openCommandMenu} className="flex h-8 items-center gap-2 rounded-full border bg-panel px-3 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
+          <Search className="size-3.5" aria-hidden="true" />Cari atau buka
+          <kbd className="ml-auto font-sans text-[11px]">Ctrl K</kbd>
+        </button>
+      </SidebarHeader>
       <SidebarContent>
         {GROUPS.map((g) => {
           // Admin hanya muncul untuk admin; item lain tetap tampil (bergembok) untuk tamu.
@@ -67,7 +77,6 @@ export function AppSidebar() {
         })}
       </SidebarContent>
       <SidebarFooter>
-        {role !== "guest" && <LiveBadge className="w-full justify-start" />}
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton onClick={toggle} aria-label="Ganti tema terang atau gelap">
@@ -75,19 +84,26 @@ export function AppSidebar() {
               <span>{theme === "dark" ? "Tema terang" : "Tema gelap"}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          {role !== "guest" && (
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={logout}><LogOut aria-hidden="true" /><span>Keluar</span></SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
         {role === "guest" ? (
-          <div className="grid gap-2 rounded-lg border p-3">
-            <p className="text-sm text-muted-foreground">Anda melihat sebagai tamu.</p>
-            <Button nativeButton={false} className="h-9" render={<Link to="/masuk" state={{ from: loc.pathname }} />}><LogIn aria-hidden="true" />Masuk</Button>
-            <Button nativeButton={false} variant="outline" className="h-9" render={<Link to="/daftar" />}>Buat akun</Button>
+          <div className="grid gap-2 border-t border-border px-2 pt-3">
+            <p className="text-[13px] text-muted-foreground">Anda melihat sebagai tamu.</p>
+            <div className="flex gap-2">
+              <LinkButton to="/masuk" state={{ from: loc.pathname }} className="flex-1">Masuk</LinkButton>
+              <LinkButton to="/daftar" variant="outline" className="flex-1">Daftar</LinkButton>
+            </div>
           </div>
         ) : (
-          <div className="flex items-center gap-2 rounded-lg border p-3 text-sm">
-            <UserRound className="size-4 shrink-0" aria-hidden="true" />
+          <Link to="/app/akun" onClick={() => setOpenMobile(false)} className="flex items-center gap-2.5 rounded-lg border-t border-border px-2 pb-1 pt-3 text-[13px] hover:text-foreground">
+            <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-sidebar-accent text-[11px] font-[590] uppercase text-foreground">{user?.email?.[0] ?? "?"}</span>
             <span className="min-w-0 flex-1 truncate" title={user?.email}>{user?.email}</span>
-            <Badge variant={role === "admin" ? "default" : "secondary"}>{role === "admin" ? "Admin" : "Member"}</Badge>
-          </div>
+            <span className="text-xs text-muted-foreground">{role === "admin" ? "Admin" : "Member"}</span>
+          </Link>
         )}
       </SidebarFooter>
     </Sidebar>

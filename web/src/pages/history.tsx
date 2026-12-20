@@ -84,7 +84,7 @@ export function HistoryPage() {
           aria-label="Rentang waktu"
         >
           {RANGES.map((r) => (
-            <ToggleGroupItem key={r.key} value={r.key} className="min-h-9 px-3">{r.label}</ToggleGroupItem>
+            <ToggleGroupItem key={r.key} value={r.key} className="min-h-8 rounded-full! px-3 text-[13px]">{r.label}</ToggleGroupItem>
           ))}
         </ToggleGroup>
         <div className="flex items-baseline gap-3 rounded-lg border bg-card px-4 py-2">
@@ -114,7 +114,7 @@ export function HistoryPage() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
+      <div className="grid md:grid-cols-2 gap-4">
         {([
           ["ph", "pH", "Grafik pH", ["#6a4ce2", "#9887ef"], "", 2, phY],
           ["turb", "Kekeruhan", "Grafik kekeruhan", ["#d9602b", "#f0834f"], "NTU", 0, undefined],

@@ -75,6 +75,7 @@ export function Reservoir({ m }: { m: ReservoirModel }) {
     <div className={m.online ? "" : "rv-offline"}>
       <svg viewBox="0 0 640 360" role="img" aria-label={label} className="block h-auto w-full">
         <defs>
+          <linearGradient id={`${clipId}d`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".42" /></linearGradient>
           <clipPath id={clipId}>
             <polygon points={`${BANK_X0},${TOP} ${DAM_X},${TOP} ${DAM_X},${FLOOR} ${BANK_X1},${FLOOR}`} />
           </clipPath>
@@ -84,6 +85,7 @@ export function Reservoir({ m }: { m: ReservoirModel }) {
         <g clipPath={`url(#${clipId})`}>
           <g className="rv-water" style={{ transform: `translateY(${y}px)` }}>
             <rect x="0" y="0" width="640" height="320" style={{ fill }} />
+            <rect x="0" y="8" width="640" height="250" fill={`url(#${clipId}d)`} />
             <g>
               {particles.map((p, i) => (
                 <circle key={i} className="rv-particle" cx={p.x} cy={p.y} r={p.r} fill="var(--rv-earth-dark)" opacity={i < visible ? 0.55 : 0} style={{ animationDelay: `${p.d}s` }} />
@@ -100,7 +102,7 @@ export function Reservoir({ m }: { m: ReservoirModel }) {
         <polygon points={`534,54 540,54 586,${FLOOR} 580,${FLOOR}`} fill="var(--rv-earth-dark)" opacity=".5" />
         <path
           d="M175 306 l16 14 l-8 10 l14 12 M240 306 l-10 16 l14 8 l-6 14 M310 306 l12 15 l-10 9 l12 14 M385 306 l-12 14 l10 10 l-8 13 M440 306 l10 16 l-8 12"
-          stroke="#24180e" strokeWidth="2.5" fill="none" strokeLinecap="round" style={{ opacity: isLow ? 1 : 0, transition: "opacity .8s" }}
+          stroke="var(--rv-crack)" strokeWidth="2.5" fill="none" strokeLinecap="round" style={{ opacity: isLow ? 1 : 0, transition: "opacity .8s" }}
         />
 
         <path d={`M${DAM_X} 282 H640`} stroke="var(--rv-ink2)" strokeWidth="12" fill="none" opacity=".55" />

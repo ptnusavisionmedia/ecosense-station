@@ -1,210 +1,275 @@
-import { Check, CloudFog, Droplets, Gauge, FlaskConical, Minus, Thermometer, Waves } from "lucide-react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { ArrowRight, Bell, Check, CloudFog, Cpu, Database, Download, Droplets, FlaskConical, Gauge, LayoutDashboard, Minus, Send, Thermometer, Waves } from "lucide-react"
 import { Link } from "react-router"
-import { Mascot } from "@/components/mascot"
 import { Brand } from "@/components/brand"
-import { DemoReservoir } from "@/components/demo-reservoir"
 import { LinkButton } from "@/components/link-button"
+import { Mascot, moodOf } from "@/components/mascot"
+import { Reservoir } from "@/components/reservoir"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Slider } from "@/components/ui/slider"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useAuth } from "@/lib/auth"
+import { DEFAULT_CFG } from "@/lib/data"
+import { buildModel, levelState, toneClass } from "@/lib/model"
+import { clamp, fmt } from "@/lib/util"
+import { cn } from "@/lib/utils"
 
-const PARAMS = [
-  { icon: Waves, name: "Tinggi air", text: "Dari sensor jarak ultrasonik, dihitung jadi persen isi waduk dan dibandingkan dengan batas rendah dan tinggi." },
-  { icon: FlaskConical, name: "pH", text: "Dengan rentang aman yang bisa diatur admin. Di luar rentang, peringatan menyala." },
-  { icon: CloudFog, name: "Kekeruhan", text: "Dalam NTU. Air di animasi ikut berubah keruh saat nilainya naik." },
-  { icon: Gauge, name: "Debit dan volume", text: "Dari sensor aliran: liter per menit dan total pemakaian air pada rentang waktu yang dipilih." },
-  { icon: Thermometer, name: "Suhu", text: "Suhu udara di sekitar waduk dalam derajat Celsius." },
-  { icon: Droplets, name: "Kelembapan", text: "Kelembapan udara relatif dalam persen." },
+const SHOTS = [
+  { id: "ringkasan", label: "Ringkasan", alt: "Halaman Ringkasan: penampang waduk, persen isi, dan nilai setiap sensor" },
+  { id: "riwayat", label: "Riwayat", alt: "Halaman Riwayat: grafik tinggi air, pH, kekeruhan, suhu, dan kelembapan" },
+  { id: "statistik", label: "Statistik", alt: "Halaman Statistik: ringkasan harian tinggi air dan pemakaian air" },
+  { id: "peringatan", label: "Peringatan", alt: "Halaman Peringatan: daftar alarm beserta waktunya" },
 ]
-
-const STEPS = [
-  { title: "Sensor membaca", text: "ESP32 membaca semua sensor dan mengirimnya lewat internet. Bisa perangkat fisik, bisa juga simulasi Wokwi." },
-  { title: "Server menyimpan dan menilai", text: "Supabase menyimpan data, membandingkannya dengan ambang batas, dan mencatat setiap alarm yang aktif atau pulih." },
-  { title: "Anda melihat dan diberi tahu", text: "Dashboard menerima data langsung tanpa memuat ulang halaman. Alarm juga dikirim ke Telegram akun yang sudah tertaut." },
+const SENSORS = [[Waves, "Tinggi air"], [FlaskConical, "pH"], [CloudFog, "Kekeruhan"], [Gauge, "Debit"], [Thermometer, "Suhu"], [Droplets, "Kelembapan"]] as const
+const FLOW = [
+  { icon: Cpu, title: "Baca", text: "ESP32 membaca enam sensor di waduk. Bisa perangkat fisik atau simulasi Wokwi." },
+  { icon: Database, title: "Simpan", text: "Setiap pembacaan dikirim lewat internet dan disimpan di Supabase." },
+  { icon: Bell, title: "Nilai", text: "Server membandingkannya dengan ambang batas, lalu mencatat alarm yang aktif atau pulih." },
+  { icon: LayoutDashboard, title: "Kabari", text: "Dashboard berubah seketika, dan Telegram Anda menerima pesan." },
 ]
-
-const FEATURES = [
-  { title: "Waduk beranimasi", text: "Penampang waduk bergerak mengikuti data: air naik dan turun, retak saat kering, meluap saat penuh, keruh saat kekeruhan tinggi." },
-  { title: "Grafik yang saling terhubung", text: "Arahkan kursor ke satu grafik, semua grafik menunjuk waktu yang sama dan waduk menampilkan kondisinya pada saat itu." },
-  { title: "Alarm ke Telegram", text: "Satu pesan saat alarm aktif dan satu saat pulih, bukan berulang-ulang. Juga dikabari saat perangkat berhenti mengirim data." },
-  { title: "Riwayat dan unduhan", text: "Rentang satu jam sampai tiga puluh hari atau tanggal bebas, lengkap dengan tabel dan unduhan CSV." },
+const ACCESS: [string, boolean, boolean, boolean][] = [
+  ["Statistik harian", true, true, true],
+  ["Waduk langsung dan nilai terkini", false, true, true],
+  ["Riwayat detail, tabel, dan CSV", false, true, true],
+  ["Daftar peringatan", false, true, true],
+  ["Notifikasi Telegram", false, true, true],
+  ["Mengubah ambang batas", false, false, true],
 ]
-
-type Cell = boolean | string
-const ACCESS: { label: string; guest: Cell; member: Cell; admin: Cell }[] = [
-  { label: "Statistik harian (rata-rata, terendah, tertinggi)", guest: true, member: true, admin: true },
-  { label: "Waduk langsung dan nilai terkini", guest: false, member: true, admin: true },
-  { label: "Riwayat detail, tabel, dan CSV", guest: false, member: true, admin: true },
-  { label: "Daftar peringatan", guest: false, member: true, admin: true },
-  { label: "Notifikasi Telegram", guest: false, member: true, admin: true },
-  { label: "Mengubah ambang batas waduk", guest: false, member: false, admin: true },
-]
-
 const FAQ = [
-  ["Apa bedanya tamu, member, dan admin?", "Tamu masuk tanpa login dan hanya melihat statistik harian. Member adalah akun terdaftar dengan monitoring langsung, riwayat, peringatan, dan Telegram. Admin adalah member yang juga boleh mengubah ambang batas. Admin ditetapkan oleh pengelola sistem, tidak bisa diminta lewat pendaftaran."],
-  ["Mengapa email harus dikonfirmasi?", "Setelah mendaftar Anda menerima email berisi tautan. Akun baru aktif setelah tautan itu dibuka, supaya akun hanya dibuat oleh pemilik email yang sebenarnya."],
-  ["Bagaimana menerima notifikasi di Telegram?", "Masuk, buka menu Akun, tekan Buat kode, lalu kirim kode itu ke bot lewat tautan yang tersedia. Kode berlaku sepuluh menit dan hanya bisa dipakai sekali. Anda bisa melepas tautan kapan saja."],
   ["Apakah data sensor bisa dilihat tanpa akun?", "Tidak. Tanpa akun hanya tersedia ringkasan per hari. Nilai terkini dan data per menit tidak dikirim ke pengunjung yang belum masuk."],
-  ["Seberapa baru datanya?", "Pada pengaturan bawaan perangkat mengirim data tiap sepuluh detik dan dashboard menerimanya langsung. Jika tidak ada data dalam batas waktu yang diatur admin, perangkat ditandai offline."],
+  ["Bagaimana cara menjadi admin?", "Admin ditetapkan oleh pengelola sistem dan tidak bisa didapat lewat pendaftaran."],
+  ["Mengapa email harus dikonfirmasi?", "Supaya akun hanya dibuat oleh pemilik email yang sebenarnya. Akun aktif setelah tautan di email dibuka."],
+  ["Bagaimana menerima notifikasi di Telegram?", "Masuk, buka menu Akun, tekan Buat kode tautan, lalu kirim kode itu ke bot. Kode berlaku sepuluh menit dan sekali pakai."],
+  ["Seberapa baru datanya?", "Pada pengaturan bawaan perangkat mengirim data tiap sepuluh detik. Jika berhenti melebihi batas waktu yang diatur admin, perangkat ditandai offline."],
 ]
+
+// Judul dua baris: pernyataan putih, penjelasan abu-abu.
+function Heading({ id, title, sub }: { id: string; title: string; sub: string }) {
+  return <h2 id={id} className="text-[26px] leading-[1.25] md:text-[32px]">{title}<span className="block text-muted-foreground">{sub}</span></h2>
+}
+
+function Cell({ title, text, children, className }: { title: string; text: string; children: ReactNode; className?: string }) {
+  return (
+    <article className={cn("flex min-h-[420px] flex-col justify-between gap-8 bg-background p-6 transition-colors duration-200 hover:bg-[#0c0d0e]", className)}>
+      <div className="flex flex-1 flex-col justify-center">{children}</div>
+      <p className="max-w-[46ch] text-[15px] leading-relaxed text-muted-foreground"><strong className="font-[510] text-foreground">{title}</strong> {text}</p>
+    </article>
+  )
+}
+
+// Cuplikan dashboard asli; tab mengganti halaman yang ditampilkan.
+function Product() {
+  const [i, setI] = useState(0)
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const key = (e: React.KeyboardEvent) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0
+    if (!d) return
+    const n = (i + d + SHOTS.length) % SHOTS.length
+    setI(n)
+    tabs.current[n]?.focus()
+  }
+  return (
+    <div className="relative mt-32 md:mt-20">
+      <div className="absolute -top-[118px] right-2 z-10 md:-top-[187px] md:right-10"><Mascot className="w-32 md:w-52" /></div>
+      <div role="tablist" aria-label="Halaman dashboard" onKeyDown={key} className="relative z-20 mb-4 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+        {SHOTS.map((s, n) => (
+          <button key={s.id} ref={(el) => { tabs.current[n] = el }} role="tab" id={`tab-${s.id}`} aria-selected={n === i} aria-controls="cuplikan" tabIndex={n === i ? 0 : -1} onClick={() => setI(n)}
+            className={cn("h-9 shrink-0 rounded-full border px-3.5 text-[13px] transition-colors", n === i ? "border-[#3a3c40] bg-[#222326] text-foreground" : "text-muted-foreground hover:text-foreground")}>{s.label}</button>
+        ))}
+      </div>
+      <div aria-hidden="true" className="absolute inset-x-8 top-[41px] h-10 rounded-t-2xl border border-b-0 opacity-40" />
+      <div aria-hidden="true" className="absolute inset-x-4 top-[45px] h-10 rounded-t-2xl border border-b-0 opacity-70" />
+      <div id="cuplikan" role="tabpanel" aria-labelledby={`tab-${SHOTS[i].id}`} className="relative aspect-[1440/900] overflow-hidden rounded-xl border bg-[#08090a] [mask-image:linear-gradient(#000_72%,transparent)] md:rounded-2xl">
+        {SHOTS.map((s, n) => <img key={s.id} src={`/shots/${s.id}.webp`} alt={n === i ? s.alt : ""} aria-hidden={n !== i} width={2160} height={1350} loading={n ? "lazy" : "eager"} className={cn("absolute inset-0 size-full transition-opacity duration-300", n === i ? "opacity-100" : "opacity-0")} />)}
+      </div>
+    </div>
+  )
+}
+
+// Alur data: satu titik berjalan dari sensor sampai ke ponsel.
+function Flow() {
+  const [on, setOn] = useState(0)
+  const [hold, setHold] = useState(false)
+  useEffect(() => {
+    if (hold || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const id = setInterval(() => setOn((n) => (n + 1) % FLOW.length), 1800)
+    return () => clearInterval(id)
+  }, [hold])
+  return (
+    <ol className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4" onPointerLeave={() => setHold(false)}>
+      {FLOW.map(({ icon: Icon, title, text }, i) => (
+        <li key={title} className="relative" onPointerEnter={() => { setHold(true); setOn(i) }}>
+          <div className={cn("flex h-16 items-center gap-3 rounded-lg border px-5 text-[15px] font-[510] transition-colors duration-500", on === i ? "border-[#4a4d52] bg-[#141516] text-foreground" : "text-muted-foreground")}>
+            <Icon className={cn("size-4 transition-colors duration-500", on === i && "text-[var(--rv-water)]")} aria-hidden="true" />{title}
+          </div>
+          {i < FLOW.length - 1 && <ArrowRight className={cn("absolute -right-7 top-6 size-4 transition-colors duration-500 max-lg:hidden", on === i ? "text-foreground" : "text-[#3a3c40]")} aria-hidden="true" />}
+          <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{text}</p>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+// Waduk yang bisa digeser langsung di landing. Tirta ikut bereaksi.
+function TryReservoir() {
+  const [pct, setPct] = useState(62)
+  const [ntu, setNtu] = useState(8)
+  const cm = (pct / 100) * DEFAULT_CFG.reservoir_height_cm
+  const m = buildModel(DEFAULT_CFG, { t: 0, water: cm, ph: 7.1, turb: ntu, temp: 27, rh: 65, flow: pct > 3 ? 2.4 : 0, volume: 0, distance: DEFAULT_CFG.reservoir_height_cm - cm }, null, true)
+  const st = levelState(m, false)
+  const one = (f: (n: number) => void) => (v: number | readonly number[]) => f(Array.isArray(v) ? v[0] : (v as number))
+  return (
+    <div className="grid items-center gap-6 md:grid-cols-[1.6fr_1fr]">
+      <div className="overflow-hidden rounded-lg border"><Reservoir m={m} /></div>
+      <div className="grid gap-5">
+        <div className="flex items-center gap-2">
+          <Mascot mood={moodOf(m, st)} level={pct} className="w-28 shrink-0" />
+          <p className="grid" aria-live="polite"><span className="text-4xl font-[590] tabular-nums tracking-[-0.03em]">{fmt(pct, 0)}%</span><span className={cn("text-[13px]", toneClass[st.tone])}>{st.text}</span></p>
+        </div>
+        <div className="grid gap-2.5 text-[13px] text-muted-foreground"><span className="flex justify-between">Tinggi air<span className="tabular-nums text-foreground">{fmt(cm, 0)} cm</span></span><Slider value={[pct]} onValueChange={one(setPct)} aria-label="Tinggi air contoh" /></div>
+        <div className="grid gap-2.5 text-[13px] text-muted-foreground"><span className="flex justify-between">Kekeruhan<span className="tabular-nums text-foreground">{fmt(ntu, 0)} NTU</span></span><Slider value={[ntu]} onValueChange={one(setNtu)} aria-label="Kekeruhan contoh" /></div>
+      </div>
+    </div>
+  )
+}
+
+function TelegramPreview() {
+  const msgs = [["16.02", "PERINGATAN: Air rendah aktif pada ecosense-01.", false], ["16.40", "Pulih: Air rendah sudah normal pada ecosense-01.", true]] as const
+  return (
+    <div className="mx-auto w-full max-w-[320px]">
+      <p className="mb-3 flex items-center gap-2 text-[13px] text-muted-foreground"><Send className="size-3.5" aria-hidden="true" />Bot EcoSense</p>
+      <ul className="grid gap-2">
+        {msgs.map(([t, m, ok]) => (
+          <li key={t} className="rounded-xl rounded-tl-sm border bg-card px-4 py-3 text-[13px] leading-relaxed">
+            <span className={cn("mr-2 inline-block size-1.5 -translate-y-px rounded-full", ok ? "bg-[var(--eco-ok)]" : "bg-[var(--eco-bad)]")} aria-hidden="true" />{m}
+            <span className="mt-1 block text-right text-[11px] text-muted-foreground">{t}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+const A = [62, 60, 55, 46, 38, 33, 35, 44, 58, 70, 78, 80, 76, 68, 63, 66, 74, 82, 85, 80]
+const B = [20, 24, 30, 38, 47, 52, 50, 42, 34, 28, 24, 22, 26, 33, 40, 44, 38, 30, 25, 23]
+const line = (v: number[]) => v.map((n, i) => `${i ? "L" : "M"}${(i / (v.length - 1)) * 300} ${90 - n}`).join("")
+
+// Dua grafik yang berbagi satu kursor.
+function LinkedPreview() {
+  const [i, setI] = useState(11)
+  const move = (e: React.PointerEvent) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    setI(Math.round(clamp((e.clientX - r.left) / r.width, 0, 1) * (A.length - 1)))
+  }
+  const left = `${(i / (A.length - 1)) * 100}%`
+  return (
+    <div className="grid cursor-crosshair touch-pan-y gap-4" onPointerMove={move}>
+      {([["Tinggi air", A, "var(--rv-water)", (n: number) => `${n * 4} cm`], ["Kekeruhan", B, "#8a8f98", (n: number) => `${n} NTU`]] as const).map(([n, v, c, f]) => (
+        <div key={n}>
+          <p className="mb-1 flex justify-between text-[13px] text-muted-foreground">{n}<span className="tabular-nums text-foreground">{f(v[i])}</span></p>
+          <div className="relative h-[90px]">
+            <svg viewBox="0 0 300 90" preserveAspectRatio="none" className="size-full" aria-hidden="true"><path d={line(v)} fill="none" stroke={c} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" /></svg>
+            <span className="absolute inset-y-0 w-px bg-foreground/35" style={{ left }} /><span className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background" style={{ left, top: 90 - v[i], background: c }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function CsvPreview() {
+  const rows = [["16.00", "324", "6,96", "7"], ["15.50", "321", "6,98", "7"], ["15.40", "317", "7,01", "8"], ["15.30", "312", "7,03", "9"], ["15.20", "306", "7,05", "9"]]
+  return (
+    <div className="[mask-image:linear-gradient(#000_45%,transparent)]" aria-hidden="true">
+      <p className="mb-2 flex items-center gap-2 border-b pb-3 text-[13px] text-foreground"><Download className="size-3.5 text-muted-foreground" />ecosense.csv</p>
+      {[["Waktu", "Air (cm)", "pH", "NTU"], ...rows].map((r, i) => <p key={i} className={cn("grid grid-cols-4 border-b py-2.5 text-[13px] tabular-nums", i === 0 && "text-muted-foreground")}>{r.map((c, j) => <span key={j} className={j ? "text-right" : ""}>{c}</span>)}</p>)}
+    </div>
+  )
+}
+
+const WRAP = "mx-auto w-full max-w-[1264px] px-5 md:px-8"
 
 export default function LandingPage() {
+  const { user } = useAuth()
   return (
-    <div className="min-h-svh bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
+    <div className="dark min-h-svh overflow-x-clip bg-background text-foreground [color-scheme:dark]">
+      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0b0b0b]/80 backdrop-blur-[20px]">
+        <div className={cn(WRAP, "flex h-16 items-center justify-between gap-4 md:h-[72px]")}>
           <Brand />
-          <nav aria-label="Bagian halaman" className="hidden gap-6 text-sm text-muted-foreground md:flex">
-            <a href="#fitur" className="inline-flex min-h-10 items-center rounded-md px-2 transition-colors hover:text-foreground">Fitur</a>
-            <a href="#cara-kerja" className="inline-flex min-h-10 items-center rounded-md px-2 transition-colors hover:text-foreground">Cara kerja</a>
-            <a href="#akses" className="inline-flex min-h-10 items-center rounded-md px-2 transition-colors hover:text-foreground">Akses</a>
-            <a href="#tanya-jawab" className="inline-flex min-h-10 items-center rounded-md px-2 transition-colors hover:text-foreground">Tanya jawab</a>
+          <nav aria-label="Utama" className="flex items-center text-[13px]">
+            {[["#coba", "Coba"], ["#cara-kerja", "Cara kerja"], ["#akses", "Akses"], ["#tanya-jawab", "Tanya jawab"]].map(([h, l]) => <a key={h} href={h} className="hidden h-10 items-center rounded-full px-3 text-muted-foreground transition-colors hover:text-foreground md:inline-flex">{l}</a>)}
+            <span aria-hidden="true" className="mx-3 hidden h-4 w-px bg-border md:block" />
+            {user ? <LinkButton to="/app" className="h-8 px-3.5 text-[13px]">Buka dashboard</LinkButton> : <>
+              <Link to="/masuk" className="inline-flex h-10 items-center rounded-full px-3 text-muted-foreground transition-colors hover:text-foreground">Masuk</Link>
+              <LinkButton to="/daftar" className="ml-1 h-8 px-3.5 text-[13px]">Daftar</LinkButton>
+            </>}
           </nav>
-          <div className="flex items-center gap-2">
-            <LinkButton to="/masuk" variant="ghost" className="h-10">Masuk</LinkButton>
-            <LinkButton to="/daftar" className="h-10 rounded-full px-4">Daftar</LinkButton>
-          </div>
         </div>
       </header>
 
       <main>
-        <section className="relative isolate overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-40 -z-10 h-[520px] bg-[radial-gradient(ellipse_at_top,rgba(94,106,210,0.28),transparent_60%)]" />
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-24">
-          <div className="grid gap-6">
-            <Link to="/app/statistik" className="inline-flex w-fit min-h-9 items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
-              <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">Baru</span>
-              Statistik harian tanpa login
-            </Link>
-            <h1 className="text-5xl font-semibold leading-[1.05] tracking-[-0.035em] md:text-6xl">Tahu kondisi waduk Anda tanpa datang ke lokasi.</h1>
-            <p className="max-w-prose text-lg text-muted-foreground">
-              EcoSense Station memantau tinggi air, kualitas air, debit, suhu, dan kelembapan, lalu menampilkannya langsung dan mengabari Anda lewat Telegram saat ada yang tidak wajar.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <LinkButton to="/daftar" className="h-11 rounded-full px-5 text-base">Buat akun</LinkButton>
-              <LinkButton to="/masuk" variant="outline" className="h-11 rounded-full px-5 text-base">Masuk</LinkButton>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Hanya ingin melihat ringkasannya?{" "}
-              <Link to="/app/statistik" className="inline-flex min-h-10 items-center font-medium text-foreground underline underline-offset-4">Lihat statistik tanpa login</Link>
-            </p>
+        <section className={cn(WRAP, "pt-20 md:pt-36")}>
+          <h1 className="max-w-[21ch] text-[40px] leading-[1.04] md:text-[56px]">Tahu kondisi waduk tanpa datang ke lokasi</h1>
+          <p className="mt-5 max-w-[44ch] text-[17px] leading-relaxed text-muted-foreground">EcoSense memantau tinggi dan kualitas air, lalu mengabari Anda saat ada yang tidak wajar.</p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <LinkButton to={user ? "/app" : "/daftar"} className="h-10 px-[18px] text-[15px]">{user ? "Buka dashboard" : "Buat akun"}</LinkButton>
+            <LinkButton to="/app/statistik" variant="secondary" className="h-10 px-[18px] text-[15px]">Lihat tanpa akun</LinkButton>
           </div>
-          <DemoReservoir />
-        </div>
+          <Product />
         </section>
 
-        <section id="fitur" className="border-y border-border bg-muted/30 py-20" aria-labelledby="h-param">
-          <div className="mx-auto max-w-6xl px-4 md:px-6">
-            <h2 id="h-param" className="text-4xl font-semibold tracking-[-0.03em]">Enam hal yang dipantau</h2>
-            <p className="mt-2 max-w-prose text-muted-foreground">Semuanya dari satu perangkat di waduk, dibaca bersamaan.</p>
-            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {PARAMS.map(({ icon: Icon, name, text }) => (
-                <li key={name}>
-                  <Card className="h-full bg-card/60 ring-border transition-colors hover:bg-card">
-                    <CardHeader>
-                      <Icon className="size-6 text-primary" aria-hidden="true" />
-                      <CardTitle className="mt-2">{name}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="text-sm text-muted-foreground">{text}</CardContent>
-                  </Card>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <section aria-label="Yang dipantau" className={cn(WRAP, "pb-24 pt-10 md:pb-32")}>
+          <ul className="grid grid-cols-2 gap-y-6 sm:grid-cols-3 lg:flex lg:justify-between">
+            {SENSORS.map(([Icon, n]) => <li key={n} className="flex items-center gap-2.5 text-[17px] font-[510]"><Icon className="size-[18px] text-muted-foreground" aria-hidden="true" />{n}</li>)}
+          </ul>
         </section>
 
-        <section id="cara-kerja" className="mx-auto max-w-6xl px-4 py-16 md:px-6" aria-labelledby="h-cara">
-          <h2 id="h-cara" className="text-4xl font-semibold tracking-[-0.03em]">Cara kerja</h2>
-          <ol className="mt-8 grid gap-6 md:grid-cols-3">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className="grid gap-2">
-                <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground" aria-hidden="true">{i + 1}</span>
-                <h3 className="text-lg font-semibold">{s.title}</h3>
-                <p className="text-muted-foreground">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="border-y border-border bg-muted/30 py-20" aria-labelledby="h-fitur">
-          <div className="mx-auto max-w-6xl px-4 md:px-6">
-            <h2 id="h-fitur" className="text-4xl font-semibold tracking-[-0.03em]">Dirancang agar mudah dibaca</h2>
-            <div className="mt-8 grid gap-4 md:grid-cols-2">
-              {FEATURES.map((f) => (
-                <Card key={f.title}>
-                  <CardHeader>
-                    <CardTitle>{f.title}</CardTitle>
-                    <CardDescription className="text-base">{f.text}</CardDescription>
-                  </CardHeader>
-                </Card>
-              ))}
+        <section id="coba" aria-labelledby="h-coba" className="scroll-mt-16 border-t py-24 md:py-32">
+          <div className={WRAP}>
+            <Heading id="h-coba" title="Data yang langsung terbaca." sub="Bukan sekadar angka." />
+            <div className="mt-12 grid gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-3">
+              <Cell className="lg:col-span-2" title="Waduk yang hidup." text="Geser tinggi air dan kekeruhannya. Waduk dan Tirta bereaksi seperti di dashboard."><TryReservoir /></Cell>
+              <Cell title="Alarm ke Telegram." text="Satu pesan saat alarm aktif, satu saat pulih."><TelegramPreview /></Cell>
+              <Cell title="Riwayat tersimpan." text="Lihat per jam sampai per bulan, lalu unduh sebagai CSV."><CsvPreview /></Cell>
+              <Cell className="lg:col-span-2" title="Grafik yang saling terhubung." text="Arahkan kursor ke satu grafik, semuanya menunjuk waktu yang sama."><LinkedPreview /></Cell>
             </div>
           </div>
         </section>
 
-        <section id="akses" className="mx-auto max-w-6xl px-4 py-16 md:px-6" aria-labelledby="h-akses">
-          <h2 id="h-akses" className="text-4xl font-semibold tracking-[-0.03em]">Siapa bisa melihat apa</h2>
-          <p className="mt-2 max-w-prose text-muted-foreground">Data pemantauan hanya untuk akun terdaftar. Tamu tetap bisa melihat statistik harian.</p>
-          <div className="mt-8 overflow-x-auto rounded-xl border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="min-w-64">Fitur</TableHead>
-                  <TableHead className="text-center">Tamu</TableHead>
-                  <TableHead className="text-center">Member</TableHead>
-                  <TableHead className="text-center">Admin</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {ACCESS.map((r) => (
-                  <TableRow key={r.label}>
-                    <TableCell className="whitespace-normal">{r.label}</TableCell>
-                    {([r.guest, r.member, r.admin] as Cell[]).map((v, i) => (
-                      <TableCell key={i} className="text-center">
-                        {v ? <Check className="mx-auto size-4 text-[var(--eco-ok)]" aria-label="Bisa" /> : <Minus className="mx-auto size-4 text-muted-foreground" aria-label="Tidak bisa" />}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
+        <section id="cara-kerja" aria-labelledby="h-cara" className="scroll-mt-16 border-t py-24 md:py-32">
+          <div className={WRAP}><Heading id="h-cara" title="Dari dasar waduk ke ponsel Anda." sub="Empat langkah, berjalan sendiri." /><Flow /></div>
+        </section>
+
+        <section id="akses" aria-labelledby="h-akses" className="scroll-mt-16 border-t py-24 md:py-32">
+          <div className={cn(WRAP, "grid gap-12 lg:grid-cols-[1fr_1.5fr]")}>
+            <Heading id="h-akses" title="Data mentah tidak terbuka untuk umum." sub="Setiap peran melihat seperlunya." />
+            <Table className="text-[15px]">
+              <TableHeader><TableRow><TableHead><span className="sr-only">Fitur</span></TableHead>{["Tamu", "Member", "Admin"].map((r) => <TableHead key={r} className="w-20 text-center text-muted-foreground">{r}</TableHead>)}</TableRow></TableHeader>
+              <TableBody>{ACCESS.map(([l, ...v]) => <TableRow key={l}><TableCell className="whitespace-normal py-3.5 pl-0">{l}</TableCell>{v.map((ok, i) => <TableCell key={i} className="text-center">{ok ? <Check className="mx-auto size-4" role="img" aria-label="Bisa" /> : <Minus className="mx-auto size-4 text-[#4a4d52]" role="img" aria-label="Tidak bisa" />}</TableCell>)}</TableRow>)}</TableBody>
             </Table>
           </div>
         </section>
 
-        <section id="tanya-jawab" className="border-t border-border bg-muted/30 py-20" aria-labelledby="h-faq">
-          <div className="mx-auto max-w-3xl px-4 md:px-6">
-            <h2 id="h-faq" className="text-4xl font-semibold tracking-[-0.03em]">Tanya jawab</h2>
-            <Accordion className="mt-6">
-              {FAQ.map(([q, a], i) => (
-                <AccordionItem key={q} value={`q${i}`}>
-                  <AccordionTrigger className="text-base">{q}</AccordionTrigger>
-                  <AccordionContent className="text-base text-muted-foreground">{a}</AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+        <section id="tanya-jawab" aria-labelledby="h-faq" className="scroll-mt-16 border-t py-24 md:py-32">
+          <div className={cn(WRAP, "grid gap-12 lg:grid-cols-[1fr_1.5fr]")}>
+            <Heading id="h-faq" title="Tanya jawab." sub="Hal yang sering ditanyakan." />
+            <Accordion>{FAQ.map(([q, a]) => <AccordionItem key={q} value={q}><AccordionTrigger className="py-4 text-[15px] font-[510]">{q}</AccordionTrigger><AccordionContent className="max-w-[65ch] pb-5 text-[15px] leading-relaxed text-muted-foreground">{a}</AccordionContent></AccordionItem>)}</Accordion>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-16 text-center md:px-6">
-          <Mascot className="mx-auto mb-4 w-60" />
-          <p className="mb-2 text-sm text-muted-foreground">Kenalkan, Tirta. Ekspresinya mengikuti kondisi waduk Anda.</p>
-          <h2 className="text-4xl font-semibold tracking-[-0.03em]">Mulai pantau waduk Anda</h2>
-          <p className="mx-auto mt-2 max-w-prose text-muted-foreground">Daftar dengan email, konfirmasi, lalu monitoring langsung terbuka.</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <LinkButton to="/daftar" className="h-11 rounded-full px-5 text-base">Buat akun</LinkButton>
-            <LinkButton to="/app/statistik" variant="outline" className="h-11 rounded-full px-5 text-base">Lihat statistik</LinkButton>
+        <section className="border-t py-28 md:py-40">
+          <div className={cn(WRAP, "flex flex-wrap items-end justify-between gap-10")}>
+            <div><h2 className="max-w-[16ch] text-[36px] leading-[1.06] md:text-[56px]">Waduk Anda, selalu dalam pandangan</h2>
+              <div className="mt-8 flex flex-wrap gap-3"><LinkButton to={user ? "/app" : "/daftar"} className="h-10 px-[18px] text-[15px]">{user ? "Buka dashboard" : "Buat akun"}</LinkButton><LinkButton to="/masuk" variant="secondary" className="h-10 px-[18px] text-[15px]">Masuk</LinkButton></div></div>
+            <Mascot mood="senang" level={76} className="w-44 md:w-64" />
           </div>
         </section>
       </main>
 
-      <footer className="border-t py-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-sm text-muted-foreground md:px-6">
+      <footer className="border-t py-10">
+        <div className={cn(WRAP, "flex flex-wrap items-center justify-between gap-6 text-[13px] text-muted-foreground")}>
           <Brand />
-          <nav aria-label="Tautan" className="flex gap-4">
-            <Link to="/masuk" className="inline-flex min-h-10 items-center hover:text-foreground">Masuk</Link>
-            <Link to="/daftar" className="inline-flex min-h-10 items-center hover:text-foreground">Daftar</Link>
-            <Link to="/app/statistik" className="inline-flex min-h-10 items-center hover:text-foreground">Statistik</Link>
-          </nav>
+          <nav aria-label="Kaki halaman" className="flex flex-wrap gap-x-6">{[["/app/statistik", "Statistik"], ["/masuk", "Masuk"], ["/daftar", "Daftar"]].map(([to, l]) => <Link key={to} to={to} className="inline-flex min-h-10 items-center transition-colors hover:text-foreground">{l}</Link>)}</nav>
         </div>
       </footer>
     </div>

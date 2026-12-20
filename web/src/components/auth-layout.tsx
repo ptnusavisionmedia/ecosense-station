@@ -19,7 +19,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <div className="w-full max-w-sm">{children}</div>
         </div>
       </div>
-      <aside className="hidden flex-col justify-center gap-6 bg-muted p-10 lg:flex" aria-label="Ilustrasi waduk">
+      <aside className="hidden flex-col justify-center gap-6 border-l bg-panel p-10 lg:flex" aria-label="Ilustrasi waduk">
         <div className="mx-auto w-full max-w-xl">
           <DemoReservoir />
           <h2 className="mt-8 text-2xl font-bold tracking-tight">Pantau waduk dari mana saja.</h2>

@@ -56,7 +56,7 @@ export function StatsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">Ringkasan per hari (WIB). Nilai terkini dan data per menit hanya untuk akun terdaftar.</p>
         <ToggleGroup variant="outline" value={[range]} onValueChange={(v) => v[0] && setRange(v[0])} aria-label="Rentang statistik">
-          {[["7", "7 hari"], ["30", "30 hari"], ["90", "90 hari"]].map(([k, l]) => <ToggleGroupItem key={k} value={k} className="min-h-9 px-3">{l}</ToggleGroupItem>)}
+          {[["7", "7 hari"], ["30", "30 hari"], ["90", "90 hari"]].map(([k, l]) => <ToggleGroupItem key={k} value={k} className="min-h-8 rounded-full! px-3 text-[13px]">{l}</ToggleGroupItem>)}
         </ToggleGroup>
       </div>
 
@@ -75,7 +75,7 @@ export function StatsPage() {
             <CardHeader><CardTitle>Tinggi air per hari</CardTitle><p className="text-sm text-muted-foreground">Garis rata-rata, pita menunjukkan terendah sampai tertinggi (cm).</p></CardHeader>
             <CardContent><DailyChart days={days} series={WATER} unit="cm" height={260} label="Grafik tinggi air harian" /></CardContent>
           </Card>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4">
+          <div className="grid md:grid-cols-2 gap-4">
             <Card><CardHeader><CardTitle>Pemakaian air</CardTitle></CardHeader><CardContent><DailyChart days={days} series={USAGE} unit="L" height={180} label="Grafik pemakaian air harian" /></CardContent></Card>
             <Card><CardHeader><CardTitle>Jumlah peringatan</CardTitle></CardHeader><CardContent><DailyChart days={days} series={ALARM} digits={0} height={180} label="Grafik jumlah peringatan harian" /></CardContent></Card>
             <Card><CardHeader><CardTitle>pH</CardTitle></CardHeader><CardContent><DailyChart days={days} series={PH} digits={2} height={180} label="Grafik pH harian" /></CardContent></Card>

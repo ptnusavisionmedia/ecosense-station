@@ -78,8 +78,8 @@ export function LinkedChart({ rows, field, label, color, unit = "", digits = 1, 
     const c = chart.current
     if (!c) return
     const dark = theme === "dark"
-    const text = dark ? "#9bb0c0" : "#4a6073"
-    const grid = dark ? "#1f3345" : "#e3eaef"
+    const text = dark ? "#8a8f98" : "#5f636b"
+    const grid = dark ? "#1c1d1f" : "#e8e9eb"
     const line = dark ? c1 : c0
     const tone = (k: "bad" | "warn") => (k === "bad" ? (dark ? "#ff8a80" : "#b3261e") : dark ? "#f0b24a" : "#a15c00")
     const span = to - from
@@ -93,9 +93,9 @@ export function LinkedChart({ rows, field, label, color, unit = "", digits = 1, 
           trigger: "axis",
           confine: true,
           axisPointer: { type: "line", lineStyle: { color: text }, snap: true },
-          backgroundColor: dark ? "#e8f0f5" : "#0f2a3d",
+          backgroundColor: dark ? "#1f2022" : "#17181a",
           borderWidth: 0,
-          textStyle: { color: dark ? "#0b1620" : "#ffffff", fontSize: 12 },
+          textStyle: { color: "#f7f8f8", fontSize: 12 },
           formatter: (p: unknown) => {
             const a = (p as { value: [number, number] }[])[0]
             return a ? `${fmt(a.value[1], digits)}${unit ? " " + unit : ""} · ${fmtFull(a.value[0])}` : ""

@@ -38,7 +38,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|mascot/|brand/|favicon.svg|theme.js).*)",
+      "source": "/((?!assets/|mascot/|brand/|shots/|favicon.svg|theme.js).*)",
       "destination": "/index.html"
     }
   ]

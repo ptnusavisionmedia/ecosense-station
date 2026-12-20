@@ -4,6 +4,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { ChevronRight } from "lucide-react"
+import { CommandMenu } from "@/components/command-menu"
 import { AppSidebar } from "@/components/app-sidebar"
 import { RequireRole } from "@/components/role-gate"
 import { LiveBadge } from "@/components/status"
@@ -55,24 +57,29 @@ function Shell() {
   const key = loc.pathname.split("/")[2] ?? ""
   const [title, sub] = TITLES[key] ?? ["EcoSense Station", ""]
   return (
-    <SidebarProvider>
+    <SidebarProvider style={{ "--sidebar-width": "15rem" } as React.CSSProperties}>
       <AppSidebar />
-      <SidebarInset>
-        <header className="flex flex-wrap items-center gap-3 px-4 pt-4 md:px-6">
-          <SidebarTrigger className="size-10 md:hidden" aria-label="Buka menu" />
-          <h1 className="text-2xl font-bold">{title}</h1>
-          <p className="text-muted-foreground max-sm:hidden">{sub}</p>
-          {role !== "guest" && <LiveBadge className="ml-auto md:hidden" />}
+      <SidebarInset className="min-w-0 bg-panel md:m-2 md:ml-0 md:rounded-xl md:border">
+        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b bg-panel/85 px-3 backdrop-blur-md md:rounded-t-xl md:px-4">
+          <SidebarTrigger className="size-9 text-muted-foreground md:size-7" aria-label="Buka atau tutup menu" />
+          <h1 className="text-[13px] font-[510] tracking-normal">{title}</h1>
+          <ChevronRight className="size-3.5 text-muted-foreground max-sm:hidden" aria-hidden="true" />
+          <p className="text-[13px] text-muted-foreground max-sm:hidden">{sub}</p>
+          <div className="ml-auto flex items-center gap-2">
+            {src?.mode === "demo" && (
+              <span title="Data dibuat otomatis dan akun hanya simulasi. Isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY untuk memakai Supabase." className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground">Data contoh</span>
+            )}
+            {role !== "guest" && <LiveBadge className="max-sm:hidden" />}
+          </div>
         </header>
-        <main className="grid gap-4 px-4 py-4 md:px-6 md:pb-8">
-          {src?.mode === "demo" && (
-            <Alert><AlertDescription>Mode contoh: data dibuat otomatis, bukan dari perangkat, dan akun hanya simulasi. Isi <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code> untuk memakai Supabase.</AlertDescription></Alert>
-          )}
+        <div key={loc.pathname} className="mx-auto grid w-full max-w-[1200px] animate-in gap-4 p-4 duration-200 fade-in-0 md:p-6">
           {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
           {!ready && !error ? <Loading>Menghubungkan…</Loading> : <Outlet />}
-        </main>
+        </div>
       </SidebarInset>
-      <HoverPill />
+      <CommandMenu />
+      {/* Ringkasan sudah menampilkan kondisi pada waktu itu sendiri. */}
+      {key !== "ringkasan" && <HoverPill />}
     </SidebarProvider>
   )
 }
