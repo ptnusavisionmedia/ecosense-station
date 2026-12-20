@@ -17,7 +17,7 @@ export function RequireRole({ min, children }: { min: "member" | "admin"; childr
     return (
       <Card className="max-w-xl">
         <CardHeader>
-          <Mascot decorative className="w-24" />
+          <Mascot decorative className="w-32" />
           <CardTitle className="mt-2">Fitur untuk akun terdaftar</CardTitle>
           <CardDescription className="text-base">
             {min === "admin" ? "Halaman ini khusus admin." : "Monitoring langsung, riwayat detail, peringatan, dan notifikasi Telegram terbuka setelah Anda masuk."}

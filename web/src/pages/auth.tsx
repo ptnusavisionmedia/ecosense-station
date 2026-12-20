@@ -52,7 +52,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
     return (
       <AuthLayout>
         <div className="grid gap-4 text-center">
-          <Mascot mood="senang" decorative className="mx-auto w-32" />
+          <Mascot mood="senang" decorative className="mx-auto w-44" />
           <h1 className="text-2xl font-bold">Cek email Anda</h1>
           <p className="text-muted-foreground">
             Kami mengirim tautan konfirmasi ke <strong className="text-foreground">{email}</strong>. Buka tautan itu, lalu masuk. Akun baru aktif setelah email dikonfirmasi.

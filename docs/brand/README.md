@@ -34,28 +34,22 @@ Alatnya muncul di sesi Claude Code berikutnya.
 
 ## Maskot: Tirta
 
-"Tirta" berarti air. Tubuhnya tetesan air tembus pandang dan isi airnya mengikuti kondisi waduk. Antenanya adalah sensor, warna lampunya menunjukkan status.
+"Tirta" berarti air. Isi air di tubuhnya mengikuti persen waduk, dan lampu antenanya menunjukkan status.
 
-| Ekspresi (`web/public/mascot/tirta-*.svg` dan `.png`) | Dipakai saat |
-| --- | --- |
-| `halo` | Menyapa: landing, kartu ajakan masuk |
-| `senang` | Kondisi normal, tidak ada peringatan, daftar berhasil |
-| `waspada` | Air rendah |
-| `meluap` | Air hampir penuh atau meluap |
-| `keruh` | pH atau kekeruhan di luar batas |
-| `tidur` | Perangkat offline atau belum ada data |
+| Suasana | Muncul saat | Gerakan khas |
+| --- | --- | --- |
+| `halo` | Landing, ajakan masuk | Melambai, sesekali melompat |
+| `senang` | Kondisi normal | Melompat dan menciprat |
+| `waspada` | Air rendah | Gemetar, memeluk perut, melirik |
+| `meluap` | Hampir penuh atau meluap | Panik, air menyembur dari ujung kepala |
+| `keruh` | pH atau kekeruhan di luar batas | Lesu, cegukan, air cokelat |
+| `tidur` | Offline atau belum ada data | Mendengkur, gelembung ingus, Zzz |
 
-Buat ulang dengan `node docs/brand/make-mascot.mjs` (butuh VectorCraft). Komponen React: `web/src/components/mascot.tsx`.
+- Mesin animasi: `web/src/lib/tirta.ts` (pegas, tanpa dependensi). Komponen: `web/src/components/mascot.tsx`.
+- Mata mengikuti kursor. Klik memicu salto (atau lompatan kecil saat kondisi waduk buruk).
+- "Kurangi gerakan" di perangkat pengguna menghasilkan pose diam. Animasi berhenti saat di luar layar.
+- Gambar diam untuk Telegram atau dokumen: `web/public/mascot/tirta-*.svg` dan `.png`.
 
-## Animasi Tirta (Rive)
+### Versi Rive
 
-Sumber: `rive/tirta/scene.rml`. Pratinjau: `rive rive/tirta`. Contoh semua suasana: `tirta-rive-suasana.png`.
-
-| Data (view model `Tirta`) | Arti |
-| --- | --- |
-| `level` (0-100) | Persen isi waduk, menggerakkan permukaan air di tubuhnya |
-| `mood` (0-5) | menyapa, senang, waspada, meluap, keruh, tidur |
-| `sentuh` (trigger) | Terpicu saat Tirta diklik, lalu ia melompat |
-
-Terbitkan (perlu `rive login`): `rive rive/tirta --publish`, lalu salin `rive/tirta/build/tirta.riv` ke `web/public/mascot/tirta.riv`. Situs memakai gambar SVG selama memuat atau jika berkas gagal dimuat. Paket Rive saat ini menampilkan layar pembuka Rive sekitar 2 detik; hilang jika workspace ditingkatkan lalu berkas diterbitkan ulang.
-MCP editor Rive: `http://127.0.0.1:9791/mcp`, aktif selama aplikasi Rive terbuka.
+`rive/tirta` adalah rancangan awal di Rive dan **tidak dipakai situs**: pada paket gratis, pemutarnya menampilkan layar pembuka Rive sekitar 2 detik. Pratinjau: `rive rive/tirta`.

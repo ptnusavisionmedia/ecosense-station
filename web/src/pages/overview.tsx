@@ -60,7 +60,7 @@ export function OverviewPage() {
 
       <Card>
         <CardContent className="relative grid gap-1">
-          <Mascot mood={moodOf(m, st)} level={p ?? 0} className="absolute right-2 top-0 w-28" />
+          <Mascot mood={moodOf(m, st)} level={p ?? 0} className="absolute right-2 -top-2 w-36" />
           <p className="text-sm font-medium text-muted-foreground">Isi waduk</p>
           <p className="text-6xl font-bold leading-none tracking-tight tabular-nums" aria-live="polite">{p === null ? "—" : `${fmt(p, 0)}%`}</p>
           <p className="text-muted-foreground tabular-nums">
