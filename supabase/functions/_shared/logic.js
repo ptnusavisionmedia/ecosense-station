@@ -87,62 +87,9 @@ export function diffAlarms(prev, curr) {
   return events;
 }
 
-export function alarmMessage(event, deviceId) {
-  const label = ALARM_LABELS[event.kind];
-  return event.active
-    ? `PERINGATAN: ${label} aktif pada ${deviceId}.`
-    : `Pulih: ${label} sudah normal pada ${deviceId}.`;
-}
-
 export function isOnline(lastSeenMs, nowMs, offlineMinutes) {
   if (!lastSeenMs) return false;
   return nowMs - lastSeenMs <= offlineMinutes * 60_000;
-}
-
-const fmt = (v, unit = "", d = 1) =>
-  v === null || v === undefined || Number.isNaN(Number(v)) ? "n/a" : `${Number(v).toFixed(d)}${unit}`;
-
-export function statusMessage(reading, online, cfg = DEFAULT_CONFIG) {
-  if (!reading) return "Belum ada data dari perangkat.";
-  const pct = reading.water_height_cm === null
-    ? null
-    : Math.min(100, (reading.water_height_cm / cfg.reservoir_height_cm) * 100);
-  return [
-    `EcoSense Station (${reading.device_id})`,
-    `Perangkat: ${online ? "online" : "offline"}`,
-    `Data terakhir: ${new Date(reading.ts).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB`,
-    "",
-    `Tinggi air: ${fmt(reading.water_height_cm, " cm")} (${fmt(pct, "%", 0)} dari ${cfg.reservoir_height_cm} cm)`,
-    `pH: ${fmt(reading.ph, "", 2)}`,
-    `Kekeruhan: ${fmt(reading.turbidity_ntu, " NTU")}`,
-    `Debit: ${fmt(reading.flow_lpm, " L/menit")}`,
-    `Volume kumulatif: ${fmt(reading.volume_l, " L")}`,
-    `Suhu: ${fmt(reading.temp_c, " °C")}, kelembapan: ${fmt(reading.rh, " %", 0)}`,
-  ].join("\n");
-}
-
-export function historyMessage(rows) {
-  if (!rows || rows.length === 0) return "Belum ada data dalam 24 jam terakhir.";
-  const stat = (key) => {
-    const v = rows.map((r) => r[key]).filter((x) => x !== null && x !== undefined);
-    if (!v.length) return null;
-    return { min: Math.min(...v), max: Math.max(...v), avg: v.reduce((a, b) => a + b, 0) / v.length };
-  };
-  const line = (label, key, unit, d = 1) => {
-    const s = stat(key);
-    return s
-      ? `${label}: min ${fmt(s.min, unit, d)}, rata-rata ${fmt(s.avg, unit, d)}, maks ${fmt(s.max, unit, d)}`
-      : `${label}: belum ada data valid`;
-  };
-  return [
-    `Ringkasan 24 jam terakhir (${rows.length} titik)`,
-    "",
-    line("Tinggi air", "water_height_cm", " cm"),
-    line("pH", "ph", "", 2),
-    line("Kekeruhan", "turbidity_ntu", " NTU"),
-    line("Suhu", "temp_c", " °C"),
-    line("Kelembapan", "rh", " %", 0),
-  ].join("\n");
 }
 
 // Pemakaian air dari volume kumulatif. ESP32 yang restart mengembalikan
@@ -160,7 +107,10 @@ export function usageFromVolumes(volumes) {
 
 // Teks tombol keyboard bot lama ("📊 Status", "📈 Histori 24 Jam", ...) -> perintah.
 // Teks lain yang tidak diawali "/" dan bukan tombol dikembalikan null (diabaikan).
-const BUTTON_COMMANDS = { "status": "/status", "histori 24 jam": "/histori", "histori": "/histori", "bantuan": "/bantuan", "berhenti notifikasi": "/stop" };
+const BUTTON_COMMANDS = {
+  "status": "/status", "grafik 24 jam": "/grafik", "grafik": "/grafik", "histori 24 jam": "/grafik", "histori": "/grafik",
+  "pemakaian": "/pemakaian", "alarm": "/alarm", "ambang": "/ambang", "bantuan": "/bantuan", "berhenti notifikasi": "/stop",
+};
 export function normalizeCommand(text) {
   const t = String(text ?? "").trim();
   if (t.startsWith("/")) return t;

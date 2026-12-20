@@ -1,6 +1,7 @@
 // Menerima pembacaan dari ESP32/Wokwi (POST JSON, header x-api-key).
 import { admin, broadcast, json, loadConfig, safeEqual } from "../_shared/db.ts";
-import { alarmMessage, computeAlarms, diffAlarms, parseReading, ValidationError } from "../_shared/logic.js";
+import { computeAlarms, diffAlarms, parseReading, ValidationError } from "../_shared/logic.js";
+import { ALARM_BUTTONS, alarmMessage, backOnlineMessage } from "../_shared/messages.js";
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Gunakan POST." }, 405);
@@ -66,9 +67,9 @@ Deno.serve(async (req) => {
   if (prev && prev.online === false) {
     await db.from("alarm_events").update({ ended_at: new Date().toISOString() })
       .eq("device_id", reading.deviceId).eq("kind", "offline").is("ended_at", null);
-    await broadcast(db, `Pulih: perangkat ${reading.deviceId} kembali online.`);
+    await broadcast(db, backOnlineMessage(reading.deviceId, prev.last_seen ? Date.now() - Date.parse(prev.last_seen) : null), ALARM_BUTTONS);
   }
-  for (const ev of notify) await broadcast(db, alarmMessage(ev, reading.deviceId));
+  for (const ev of notify) await broadcast(db, alarmMessage(ev, reading.deviceId, reading, cfg), ALARM_BUTTONS);
 
   return json({ ok: true }, 201);
 });

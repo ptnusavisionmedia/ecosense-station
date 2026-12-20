@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Reservoir } from "@/components/reservoir"
 import { DayStrip } from "@/components/day-strip"
+import { MetricChart } from "@/components/metric-chart"
 import { Mascot, moodOf } from "@/components/mascot"
 import { ToneIcon } from "@/components/status"
 import { useDash } from "@/lib/dashboard"
@@ -12,25 +13,19 @@ import { fmt, isNum, nearestIndex } from "@/lib/util"
 import type { Reading } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-// Garis kecil 24 jam terakhir; warnanya mengikuti status, bukan hiasan.
-function Spark({ rows, field, bad }: { rows: Reading[]; field: keyof Reading; bad?: boolean }) {
-  const pts = rows.filter((_, i) => i % Math.max(1, Math.ceil(rows.length / 60)) === 0).map((r) => r[field]).filter(isNum)
-  if (pts.length < 2) return <span />
-  const lo = Math.min(...pts), span = Math.max(...pts) - lo || 1
-  const d = pts.map((v, i) => `${i ? "L" : "M"}${((i / (pts.length - 1)) * 80).toFixed(1)} ${(20 - ((v - lo) / span) * 18).toFixed(1)}`).join("")
-  return <svg viewBox="0 0 80 22" className="h-[22px] w-20" aria-hidden="true"><path d={d} fill="none" stroke={bad ? "var(--eco-bad)" : "var(--muted-foreground)"} strokeWidth="1.5" strokeLinejoin="round" /></svg>
-}
+type RowProps = { label: string; value: string; rows: Reading[]; field: keyof Reading; unit?: string; digits?: number; safe?: { lo?: number; hi?: number }; hoverT: number | null; tone?: Tone; note?: string }
 
-function Row({ label, value, rows, field, tone, note, children }: { label: string; value: string; rows: Reading[]; field: keyof Reading; tone?: Tone; note?: string; children?: React.ReactNode }) {
+// Nilai sekarang di atas, grafik riwayat di bawahnya. Pita hijau = rentang aman,
+// segmen merah = di luar batas, titik terendah/tertinggi diberi label.
+function Row({ label, value, rows, field, unit, digits, safe, hoverT, tone, note }: RowProps) {
   return (
     <Link to="/app/riwayat" aria-label={`${label}: ${value}${tone && note ? `, ${note}` : ""}. Buka riwayat`} className="group/row -mx-2 block rounded-lg px-2 py-2.5 transition-colors hover:bg-accent">
-      <span className="grid grid-cols-[1fr_auto_6.5rem] items-center gap-3">
+      <span className="flex items-baseline justify-between gap-3">
         <span className="text-[13px] text-muted-foreground">{label}</span>
-        <Spark rows={rows} field={field} bad={tone === "bad"} />
         <span className="text-right text-[13px] font-[510] tabular-nums">{value}</span>
       </span>
       {tone && note && <span className={cn("mt-0.5 flex items-center gap-1.5 text-xs", toneClass[tone])}><ToneIcon tone={tone} className="size-3" />{note}</span>}
-      {children}
+      <div className="mt-1.5"><MetricChart rows={rows} field={field} label={label} unit={unit} digits={digits} safe={safe} hoverT={hoverT} /></div>
     </Link>
   )
 }
@@ -84,16 +79,11 @@ export function OverviewPage() {
             {st.text}
           </p>
           <div className="border-t pt-1.5">
-            <Row rows={rows} field="ph" label="pH" value={isNum(m.ph) ? fmt(m.ph, 2) : "—"} tone={isNum(m.ph) ? (phBad ? "bad" : "ok") : undefined} note={phBad ? `Di luar ${fmt(m.phMin, 1)}–${fmt(m.phMax, 1)}` : `Aman ${fmt(m.phMin, 1)}–${fmt(m.phMax, 1)}`}>
-              <div className="relative mt-2 h-1.5 rounded-full bg-muted" aria-hidden="true">
-                <div className="absolute inset-y-0 rounded-full bg-[var(--eco-ok)]/50" style={{ left: `${(m.phMin / 14) * 100}%`, width: `${((m.phMax - m.phMin) / 14) * 100}%` }} />
-                {isNum(m.ph) && <div className="absolute -top-[3px] h-3 w-1 -translate-x-1/2 rounded bg-foreground transition-[left] duration-500" style={{ left: `${Math.min(Math.max(m.ph / 14, 0), 1) * 100}%` }} />}
-              </div>
-            </Row>
-            <Row rows={rows} field="turb" label="Kekeruhan" value={isNum(m.ntu) ? `${fmt(m.ntu, 0)} NTU` : "—"} tone={isNum(m.ntu) ? (tbBad ? "bad" : "ok") : undefined} note={tbBad ? `Di atas ${fmt(m.turbMax, 0)} NTU` : "Jernih"} />
-            <Row rows={rows} field="flow" label="Debit" value={isNum(m.flow) ? `${fmt(m.flow, 1)} L/menit` : "—"} />
-            <Row rows={rows} field="temp" label="Suhu" value={isNum(r?.temp) ? `${fmt(r.temp, 1)} °C` : "—"} />
-            <Row rows={rows} field="rh" label="Kelembapan" value={isNum(r?.rh) ? `${fmt(r.rh, 0)} %` : "—"} />
+            <Row rows={rows} hoverT={hoverT} field="ph" label="pH" digits={2} safe={{ lo: m.phMin, hi: m.phMax }} value={isNum(m.ph) ? fmt(m.ph, 2) : "—"} tone={isNum(m.ph) ? (phBad ? "bad" : "ok") : undefined} note={phBad ? `Di luar ${fmt(m.phMin, 1)}–${fmt(m.phMax, 1)}` : `Aman ${fmt(m.phMin, 1)}–${fmt(m.phMax, 1)}`} />
+            <Row rows={rows} hoverT={hoverT} field="turb" label="Kekeruhan" unit="NTU" digits={0} safe={{ hi: m.turbMax }} value={isNum(m.ntu) ? `${fmt(m.ntu, 0)} NTU` : "—"} tone={isNum(m.ntu) ? (tbBad ? "bad" : "ok") : undefined} note={tbBad ? `Di atas ${fmt(m.turbMax, 0)} NTU` : `Jernih (batas ${fmt(m.turbMax, 0)} NTU)`} />
+            <Row rows={rows} hoverT={hoverT} field="flow" label="Debit" unit="L/menit" value={isNum(m.flow) ? `${fmt(m.flow, 1)} L/menit` : "—"} />
+            <Row rows={rows} hoverT={hoverT} field="temp" label="Suhu" unit="°C" value={isNum(r?.temp) ? `${fmt(r.temp, 1)} °C` : "—"} />
+            <Row rows={rows} hoverT={hoverT} field="rh" label="Kelembapan" unit="%" digits={0} value={isNum(r?.rh) ? `${fmt(r.rh, 0)} %` : "—"} />
           </div>
         </CardContent>
       </Card>

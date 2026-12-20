@@ -15,13 +15,13 @@ export async function loadConfig(db: Db) {
 
 // Kirim ke semua pelanggan. Chat yang memblokir bot (403) dihapus supaya
 // tidak dicoba terus.
-export async function broadcast(db: Db, text: string) {
+export async function broadcast(db: Db, text: string, extra: object = {}) {
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
   if (!token) return;
   const { data: subs } = await db.from("telegram_subscribers").select("chat_id");
   await Promise.all(
     (subs ?? []).map(async ({ chat_id }) => {
-      const res = await sendMessage(token, chat_id, text);
+      const res = await sendMessage(token, chat_id, text, extra);
       if (res.status === 403) await db.from("telegram_subscribers").delete().eq("chat_id", chat_id);
     }),
   );
@@ -31,7 +31,7 @@ export function sendMessage(token: string, chatId: number | string, text: string
   return fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, ...extra }),
+    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", link_preview_options: { is_disabled: true }, ...extra }),
   });
 }
 
@@ -44,4 +44,12 @@ export function safeEqual(a: string, b: string) {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
+}
+
+export function tg(token: string, method: string, body: object) {
+  return fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
 }

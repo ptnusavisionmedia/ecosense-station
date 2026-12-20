@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   parseReading, computeAlarms, diffAlarms, usageFromVolumes, isOnline,
-  alarmMessage, statusMessage, historyMessage, ValidationError, DEFAULT_CONFIG, parseStartCode, normalizeCommand,
+  ValidationError, DEFAULT_CONFIG, parseStartCode, normalizeCommand,
 } from "../functions/_shared/logic.js";
 
 const base = { deviceId: "ecosense-01", waterHeightCm: 100, ph: 7, turbidityNtu: 10 };
@@ -65,22 +65,14 @@ test("isOnline: batas menit", () => {
   assert.equal(isOnline(null, now, 5), false);
 });
 
-test("pesan: teks Indonesia tanpa crash untuk data kosong/null", () => {
-  assert.match(alarmMessage({ kind: "lowWater", active: true }, "d1"), /Air rendah aktif/);
-  assert.match(alarmMessage({ kind: "ph", active: false }, "d1"), /Pulih/);
-  assert.match(statusMessage(null, false), /Belum ada data/);
-  const s = statusMessage({ device_id: "d1", ts: Date.now(), water_height_cm: 44.9, ph: null, turbidity_ntu: null,
-    flow_lpm: 0, volume_l: 0, temp_c: 27.5, rh: 65 }, true);
-  assert.match(s, /11% dari 400 cm/);
-  assert.match(s, /pH: n\/a/);
-  assert.match(historyMessage([]), /Belum ada data/);
-  assert.match(historyMessage([{ water_height_cm: 10, ph: null }]), /pH: belum ada data valid/);
-});
-
 test("normalizeCommand: tombol bot lama, perintah slash, dan teks biasa", () => {
   assert.equal(normalizeCommand("📊 Status"), "/status");
-  assert.equal(normalizeCommand("📈 Histori 24 Jam"), "/histori");
+  assert.equal(normalizeCommand("📈 Histori 24 Jam"), "/grafik");
   assert.equal(normalizeCommand("❓ Bantuan"), "/bantuan");
+  assert.equal(normalizeCommand("📈 Grafik 24 Jam"), "/grafik");
+  assert.equal(normalizeCommand("💧 Pemakaian"), "/pemakaian");
+  assert.equal(normalizeCommand("⚙️ Ambang"), "/ambang");
+  assert.equal(normalizeCommand("🚨 Alarm"), "/alarm");
   assert.equal(normalizeCommand("🔕 Berhenti Notifikasi"), "/stop");
   assert.equal(normalizeCommand("/status@Ecosense1_bot"), "/status@Ecosense1_bot");
   assert.equal(normalizeCommand("halo apa kabar"), null);
