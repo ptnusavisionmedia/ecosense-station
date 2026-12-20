@@ -34,7 +34,10 @@ export function levelState(m: ReservoirModel, history: boolean): LevelState {
   if (m.pct >= 0.99) return { tone: "bad", text: "Penuh, air meluap" }
   if ((m.waterCm as number) >= m.highCm) return { tone: "warn", text: "Hampir penuh" }
   if ((m.waterCm as number) <= m.lowCm) return { tone: "bad", text: "Air rendah" }
-  if (isPhBad(m) || isTurbBad(m)) return { tone: "warn", text: "Level normal, kualitas air perlu dicek" }
+  const ph = isPhBad(m), tb = isTurbBad(m)
+  if (ph && tb) return { tone: "warn", text: "Level normal, pH dan kekeruhan di luar batas" }
+  if (ph) return { tone: "warn", text: `Level normal, air ${(m.ph as number) < m.phMin ? "terlalu asam" : "terlalu basa"} (pH ${(m.ph as number).toFixed(1)})` }
+  if (tb) return { tone: "warn", text: "Level normal, air keruh" }
   return { tone: "ok", text: "Normal" }
 }
 

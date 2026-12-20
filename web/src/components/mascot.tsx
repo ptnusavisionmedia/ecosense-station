@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react"
 import type { LevelState } from "@/lib/model"
 import type { ReservoirModel } from "@/components/reservoir"
 import { createTirta, type Mood, type Tirta } from "@/lib/tirta"
+import { isPhBad, isTurbBad } from "@/lib/model"
 import { cn } from "@/lib/utils"
 
 const ALT: Record<Mood, string> = {
@@ -9,7 +10,8 @@ const ALT: Record<Mood, string> = {
   senang: "Tirta senang, kondisi waduk normal",
   waspada: "Tirta cemas, air rendah",
   meluap: "Tirta kewalahan, air hampir atau sudah meluap",
-  keruh: "Tirta tidak nyaman, kualitas air perlu dicek",
+  keruh: "Tirta tidak nyaman, air keruh",
+  asam: "Tirta mual, pH air di luar batas aman",
   tidur: "Tirta tidur, perangkat offline atau belum ada data",
 }
 
@@ -18,6 +20,8 @@ export function moodOf(m: ReservoirModel, st: LevelState): Mood {
   if (st.tone === "off" || m.waterCm === null) return "tidur"
   if (m.waterCm >= m.highCm) return "meluap"
   if (m.waterCm <= m.lowCm) return "waspada"
+  if (isTurbBad(m)) return "keruh"
+  if (isPhBad(m)) return "asam"
   return st.tone === "ok" ? "senang" : "keruh"
 }
 

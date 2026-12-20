@@ -102,7 +102,9 @@ int lastHttpCode = 0;
 float RESERVOIR_HEIGHT_CM = 400.0;
 float LOW_WATER_THRESHOLD_CM = 15.0;
 
-const float DIVIDER_RATIO = 0.5;
+// Potensiometer simulasi dicatu 3,3 V dan langsung masuk GPIO, tanpa pembagi tegangan.
+// (Sensor pH/kekeruhan 5 V di perangkat fisik butuh pembagi 0,5; ubah di sini bila dipasang.)
+const float DIVIDER_RATIO = 1.0;
 const float ADC_VREF = 3.3;
 const int   ADC_MAX  = 4095;
 
@@ -110,14 +112,16 @@ const int   ADC_MAX  = 4095;
 // putaran potentiometer (0-5V) supaya memutar pot_ph/pot_turb langsung
 // terlihat mengubah nilai pH/turbidity. Di perangkat fisik, nilai-nilai
 // ini HARUS diganti lewat prosedur kalibrasi 2 titik sensor sungguhan.
-float PH_CAL_V_AT_HIGH = 0.00;
-float PH_CAL_V_AT_LOW  = 5.00;
-const float PH_HIGH = 14.00; // pada 0 V
-const float PH_LOW  = 0.00;  // pada 5 V (knob penuh) -> rentang pH 0-14
+// Knob pH: kiri = 0 (asam), tengah = 7,0 (netral), kanan = 14 (basa).
+float PH_CAL_V_AT_HIGH = 3.30;
+float PH_CAL_V_AT_LOW  = 0.00;
+const float PH_HIGH = 14.00; // pada 3,3 V (knob penuh kanan)
+const float PH_LOW  = 0.00;  // pada 0 V (knob penuh kiri)
 bool PH_CALIBRATED = true;
 
-float TURB_CAL_V_CLEAR = 5.00;
-float TURB_CAL_V_MAX_NTU = 0.00;
+// Knob kekeruhan: kiri = 0 NTU (jernih), kanan = 100 NTU. Batas aman bawaan 50 NTU.
+float TURB_CAL_V_CLEAR = 0.00;
+float TURB_CAL_V_MAX_NTU = 3.30;
 bool TURB_CALIBRATED = true;
 
 volatile uint32_t flowPulseCount = 0;

@@ -6,6 +6,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { ChevronRight } from "lucide-react"
 import { CommandMenu } from "@/components/command-menu"
+import { Tour } from "@/components/tour"
 import { AppSidebar } from "@/components/app-sidebar"
 import { RequireRole } from "@/components/role-gate"
 import { LiveBadge } from "@/components/status"
@@ -22,6 +23,7 @@ import LandingPage from "@/pages/landing"
 
 // ECharts hanya dimuat saat halaman bergrafik dibuka.
 const HistoryPage = lazy(() => import("@/pages/history").then((m) => ({ default: m.HistoryPage })))
+const SimulationPage = lazy(() => import("@/pages/simulation").then((m) => ({ default: m.SimulationPage })))
 const StatsPage = lazy(() => import("@/pages/stats").then((m) => ({ default: m.StatsPage })))
 
 const TITLES: Record<string, [string, string]> = {
@@ -31,6 +33,7 @@ const TITLES: Record<string, [string, string]> = {
   peringatan: ["Peringatan", "Alarm yang pernah dan sedang aktif"],
   akun: ["Akun", "Profil dan notifikasi Telegram"],
   pengaturan: ["Pengaturan", "Ambang batas waduk"],
+  simulasi: ["Simulasi Wokwi", "Petunjuk sensor dan skenario uji"],
 }
 
 const Loading = ({ children = "Memuat…" }: { children?: ReactNode }) => <p className="text-muted-foreground">{children}</p>
@@ -78,6 +81,7 @@ function Shell() {
         </div>
       </SidebarInset>
       <CommandMenu />
+      <Tour />
       {/* Ringkasan sudah menampilkan kondisi pada waktu itu sendiri. */}
       {key !== "ringkasan" && <HoverPill />}
     </SidebarProvider>
@@ -109,6 +113,7 @@ export default function App() {
             <Route path="/app" element={<AppRoutes />}>
               <Route index element={<IndexRedirect />} />
               <Route path="statistik" element={<Lazy><StatsPage /></Lazy>} />
+              <Route path="simulasi" element={<Lazy><SimulationPage /></Lazy>} />
               <Route path="ringkasan" element={<RequireRole min="member"><OverviewPage /></RequireRole>} />
               <Route path="riwayat" element={<RequireRole min="member"><Lazy><HistoryPage /></Lazy></RequireRole>} />
               <Route path="peringatan" element={<RequireRole min="member"><AlertsPage /></RequireRole>} />

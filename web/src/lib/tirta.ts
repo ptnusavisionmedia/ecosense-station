@@ -1,14 +1,13 @@
 // Mesin animasi Tirta, maskot EcoSense. Setiap bagian tubuh digerakkan pegas,
 // jadi pergantian suasana selalu punya ancang-ancang, pantulan, dan susulan.
-export type Mood = "halo" | "senang" | "waspada" | "meluap" | "keruh" | "tidur"
+export type Mood = "halo" | "senang" | "waspada" | "meluap" | "keruh" | "asam" | "tidur"
 export type Tirta = { set(mood: Mood, level: number): void; start(): void; stop(): void; poke(): void; destroy(): void }
 
 const RIM = "#1790e0", LID = "#8fd4fa", INK = "#1b3550"
-const LIGHT: Record<Mood, string> = { halo: "#58cc02", senang: "#58cc02", waspada: "#ffb020", meluap: "#ff4b4b", keruh: "#ffb020", tidur: "#afb9c4" }
+const LIGHT: Record<Mood, string> = { halo: "#58cc02", senang: "#58cc02", waspada: "#ffb020", meluap: "#ff4b4b", keruh: "#ffb020", asam: "#c9d21f", tidur: "#afb9c4" }
 const G = 318 // telapak kaki
 const DROP = "M0 -11 C-9 1 -12 6 -12 11 A12 12 0 0 0 12 11 C12 6 9 1 0 -11 Z"
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
-const mix = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(" ")})`
 
 class Spring {
   x: number
@@ -72,7 +71,7 @@ export function createTirta(svg: SVGSVGElement, still = false): Tirta {
   let mood: Mood = "halo", level = 55, t = 0, mt = 0
   const S = (x: number, k?: number, c?: number) => new Spring(x, k, c)
   const s = {
-    x: S(0, 130, 12), rot: S(0, 110, 11), sq: S(0, 330, 13), tip: S(0, 120, 6), lvl: S(level, 22, 7), murk: S(0, 30, 11), slope: S(0, 55, 2.1), bulb: S(0, 190, 5),
+    x: S(0, 130, 12), rot: S(0, 110, 11), sq: S(0, 330, 13), tip: S(0, 120, 6), lvl: S(level, 22, 7), murk: S(0, 30, 11), acid: S(0, 30, 11), slope: S(0, 55, 2.1), bulb: S(0, 190, 5),
     lid: S(0, 300, 26), tilt: S(0, 200, 20), low: S(0, 260, 22), pup: S(1, 260, 17), big: S(1, 260, 14), gx: S(0, 320, 30), gy: S(0, 320, 30),
     brow: S(0, 200, 20), browA: S(0, 200, 18), mw: S(20, 260, 17), mt: S(12, 260, 17), mb: S(12, 260, 17), sign: S(0, 280, 13),
     lx: S(50, 150, 13), ly: S(264, 150, 13), rx: S(310, 150, 13), ry: S(264, 150, 13), hide: S(0, 120, 20),
@@ -119,10 +118,12 @@ export function createTirta(svg: SVGSVGElement, still = false): Tirta {
       const f = Math.sin(t * 12)
       Object.assign(p, { x: Math.sin(t * 6) * 9, rot: Math.sin(t * 6) * 6, sq: f * 0.045, pup: 0.58, big: 1.13, brow: 1, browA: 14, mw: 16, mt: -24, mb: 30 + f * 6, lx: 22 + f * 10, ly: 146 + f * 42, rx: 338 + f * 10, ry: 146 - f * 42 })
       if (t > spurt) { spray(2, 196 + s.x.x + s.tip.x, 30, 26, 190); spurt = t + 0.2 }
-    } else if (m === "keruh") {
+    } else if (m === "keruh" || m === "asam") {
       Object.assign(p, { rot: Math.sin(t * 1.5) * 6, x: Math.sin(t * 1.5) * 5, lid: 0.42, tilt: 9, pup: 0.92, brow: 0.9, browA: 12, mw: 20, mt: -15, mb: -11, lx: 118, ly: 288, rx: 242, ry: 288, sign: 1 })
       auto = [Math.sin(t * 1.5) * 9, 9]
       if (mt > hiccup) { s.sq.v += 2.6; s.slope.v += 1.6; amp += 7; s.mb.v += 500; hiccup = mt + 2.2 + Math.random() * 1.5 }
+      // Asam: mual, mulut mengerut dan badan bergoyang lebih cepat daripada keruh.
+      if (m === "asam") Object.assign(p, { rot: Math.sin(t * 3.1) * 7, lid: 0.28, mw: 12 + Math.sin(t * 6) * 2, mt: -20, mb: -3 })
     } else {
       const b = Math.sin(t * 1.5)
       Object.assign(p, { lid: 1, rot: 7 + b * 1.5, sq: b * 0.045, mw: 9 + b * 2, mt: -9 - b * 2, mb: 10 + b * 3, lx: 62, ly: 280, rx: 298, ry: 280 })
@@ -151,7 +152,7 @@ export function createTirta(svg: SVGSVGElement, still = false): Tirta {
     s.tip.step(-s.x.v * 0.12 - s.rot.v * 0.35, dt)
     s.slope.step(clamp(-a * 0.00025 - s.rot.v * 0.006, -0.5, 0.5), dt)
     s.bulb.step(-s.x.v * 0.1 - s.rot.v * 0.4, dt)
-    s.lvl.step(level, dt); s.murk.step(mood === "keruh" ? 1 : 0, dt)
+    s.lvl.step(level, dt); s.murk.step(mood === "keruh" ? 1 : 0, dt); s.acid.step(mood === "asam" ? 1 : 0, dt)
     amp += (4 - amp) * dt * 1.5
 
     if (ptr && t - ptr.at < 2.5 && m !== "tidur" && !auto) {
@@ -188,8 +189,11 @@ export function createTirta(svg: SVGSVGElement, still = false): Tirta {
       return d + "V340H50Z"
     }
     at("back", "d", surf(-8, 2, -2.1)); at("front", "d", surf(0, 0, 2.6))
-    const mk = clamp(s.murk.x, 0, 1)
-    at("back", "fill", mix([124, 208, 252], [199, 164, 110], mk)); at("front", "fill", mix([44, 168, 245], [146, 106, 58], mk))
+    const mk = clamp(s.murk.x, 0, 1), ac = clamp(s.acid.x, 0, 1)
+    // Keruh = cokelat; asam = hijau kekuningan. Dua pegas terpisah supaya peralihan tetap halus.
+    const tint = (a: number[], b: number[], c: number[]) => a.map((v, i) => v + (b[i] - v) * mk + (c[i] - v) * ac)
+    at("back", "fill", `rgb(${tint([124, 208, 252], [199, 164, 110], [190, 226, 110]).map(Math.round).join(" ")})`)
+    at("front", "fill", `rgb(${tint([44, 168, 245], [146, 106, 58], [122, 184, 40]).map(Math.round).join(" ")})`)
     for (let i = 0; i < 3; i++) { const u = (t * (0.22 + i * 0.07) + i * 0.37) % 1, by = 306 - u * (306 - L); at(`b${i}`, "cx", 246 - i * 64 + Math.sin(t * 2 + i) * 5); at(`b${i}`, "cy", by); at(`b${i}`, "opacity", by > L + 12 ? 0.4 : 0) }
 
     const bx = 262 + s.bulb.x, by = 72 + Math.abs(s.bulb.x) * 0.15
@@ -223,7 +227,7 @@ export function createTirta(svg: SVGSVGElement, still = false): Tirta {
     at("snot", "r", hide * (4 + snore * 15)); at("snot", "cx", 200 + snore * 8); at("snot", "cy", 232 + snore * 4); at("snot", "stroke-width", hide * 3)
 
     at("sign", "transform", `translate(16 ${92 + Math.sin(t * 4) * 4}) rotate(${Math.sin(t * 7) * 7}) scale(${Math.max(0, s.sign.x)})`)
-    const dc = mix([44, 168, 245], [146, 106, 58], mk)
+    const dc = `rgb(${tint([44, 168, 245], [146, 106, 58], [122, 184, 40]).map(Math.round).join(" ")})`
     for (const d of drops) { d.el.setAttribute("opacity", d.life > 0 ? String(clamp(d.life * 4, 0, 1)) : "0"); if (d.life > 0) { d.el.setAttribute("fill", dc); d.el.setAttribute("transform", `translate(${d.x} ${d.y}) rotate(${(Math.atan2(d.vy, d.vx) * 180) / Math.PI - 90}) scale(${d.s})`) } }
     for (let i = 0; i < 3; i++) { const u = (t * 0.3 + i / 3) % 1; at(`z${i}`, "opacity", hide * Math.sin(u * Math.PI)); at(`z${i}`, "transform", `translate(${292 + Math.sin(u * 7) * 9 + u * 34} ${70 - u * 92}) rotate(${Math.sin(u * 6) * 12}) scale(${0.5 + u * 0.8})`) }
   }
@@ -253,7 +257,7 @@ export function createTirta(svg: SVGSVGElement, still = false): Tirta {
     poke() {
       if (still) return
       if (mood === "tidur") { s.sq.v -= 5; s.slope.v += 2; amp += 8; return }
-      const sedih = mood === "waspada" || mood === "meluap" || mood === "keruh"
+      const sedih = mood === "waspada" || mood === "meluap" || mood === "keruh" || mood === "asam"
       if (!sedih) joy = 1.9
       if (jump) queued = [sedih ? 22 : 48, !sedih]
       else doJump(sedih ? 22 : 48, !sedih)

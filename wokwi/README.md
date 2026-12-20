@@ -30,7 +30,7 @@ Slider part di Wokwi tidak selalu terbaca firmware, jadi ketik perintah ini di k
 | `T30` / `H55` | Suhu / kelembapan |
 | `R` | Kembali ke sensor simulasi |
 
-Knob pH memakai seluruh rentang 0–14. Tinggi waduk di sketch (`RESERVOIR_HEIGHT_CM = 400`) harus sama dengan nilai di pengaturan admin dashboard.
+Knob pH memakai seluruh rentang 0–14: kiri asam, **tengah = pH 7**, kanan basa. Knob kekeruhan: kiri = 0 NTU (jernih), kanan = 100 NTU; batas aman bawaan 50 NTU, jadi posisi sekitar 15% memberi air jernih. Tinggi waduk di sketch (`RESERVOIR_HEIGHT_CM = 400`) harus sama dengan nilai di pengaturan admin dashboard.
 
 ## Jika HTTPS gagal
 

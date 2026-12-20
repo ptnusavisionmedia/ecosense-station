@@ -46,7 +46,7 @@ export function OverviewPage() {
   return (
     <div className="grid gap-4">
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,1fr)]">
-      <Card className={ENTER}>
+      <Card className={ENTER} data-tour="reservoir">
         <CardContent className="grid gap-3">
           <div className="overflow-hidden rounded-lg">
             <Reservoir m={m} />
@@ -66,7 +66,7 @@ export function OverviewPage() {
         </CardContent>
       </Card>
 
-      <Card className={ENTER} style={{ animationDelay: "70ms" }}>
+      <Card className={ENTER} style={{ animationDelay: "70ms" }} data-tour="status">
         <CardContent className="relative grid gap-1">
           <Mascot mood={moodOf(m, st)} level={p ?? 0} className="absolute right-2 -top-2 w-36" />
           <p className="text-sm font-medium text-muted-foreground">Isi waduk</p>
@@ -78,7 +78,7 @@ export function OverviewPage() {
             <ToneIcon tone={st.tone} className="size-[18px]" />
             {st.text}
           </p>
-          <div className="border-t pt-1.5">
+          <div className="border-t pt-1.5" data-tour="metrics">
             <Row rows={rows} hoverT={hoverT} field="ph" label="pH" digits={2} safe={{ lo: m.phMin, hi: m.phMax }} value={isNum(m.ph) ? fmt(m.ph, 2) : "—"} tone={isNum(m.ph) ? (phBad ? "bad" : "ok") : undefined} note={phBad ? `Di luar ${fmt(m.phMin, 1)}–${fmt(m.phMax, 1)}` : `Aman ${fmt(m.phMin, 1)}–${fmt(m.phMax, 1)}`} />
             <Row rows={rows} hoverT={hoverT} field="turb" label="Kekeruhan" unit="NTU" digits={0} safe={{ hi: m.turbMax }} value={isNum(m.ntu) ? `${fmt(m.ntu, 0)} NTU` : "—"} tone={isNum(m.ntu) ? (tbBad ? "bad" : "ok") : undefined} note={tbBad ? `Di atas ${fmt(m.turbMax, 0)} NTU` : `Jernih (batas ${fmt(m.turbMax, 0)} NTU)`} />
             <Row rows={rows} hoverT={hoverT} field="flow" label="Debit" unit="L/menit" value={isNum(m.flow) ? `${fmt(m.flow, 1)} L/menit` : "—"} />
@@ -88,7 +88,7 @@ export function OverviewPage() {
         </CardContent>
       </Card>
     </div>
-    <div className={ENTER} style={{ animationDelay: "140ms" }}><DayStrip /></div>
+    <div className={ENTER} style={{ animationDelay: "140ms" }} data-tour="replay"><DayStrip /></div>
     </div>
   )
 }

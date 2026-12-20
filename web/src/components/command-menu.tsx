@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router"
-import { BarChart3, Bell, History, LayoutDashboard, LogIn, LogOut, Moon, Settings, Sun, UserRound } from "lucide-react"
+import { BarChart3, Bell, CircleHelp, Cpu, ExternalLink, History, LayoutDashboard, LogIn, LogOut, Moon, Settings, Sun, UserRound } from "lucide-react"
+import { startTour } from "@/components/tour"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { useAuth } from "@/lib/auth"
+import { WOKWI_URL } from "@/lib/wokwi"
 import { useTheme } from "@/hooks/use-theme"
 
 const OPEN = "ecosense:command"
@@ -36,6 +38,7 @@ export function CommandMenu() {
           <CommandEmpty>Tidak ada yang cocok.</CommandEmpty>
           <CommandGroup heading="Buka halaman">
             <CommandItem onSelect={go("/app/statistik")}><BarChart3 />Statistik</CommandItem>
+            <CommandItem onSelect={go("/app/simulasi")}><Cpu />Simulasi Wokwi</CommandItem>
             {role !== "guest" && <>
               <CommandItem onSelect={go("/app/ringkasan")}><LayoutDashboard />Ringkasan</CommandItem>
               <CommandItem onSelect={go("/app/riwayat")}><History />Riwayat</CommandItem>
@@ -45,6 +48,8 @@ export function CommandMenu() {
             {role === "admin" && <CommandItem onSelect={go("/app/pengaturan")}><Settings />Pengaturan ambang batas</CommandItem>}
           </CommandGroup>
           <CommandGroup heading="Tindakan">
+            <CommandItem onSelect={run(() => setTimeout(startTour, 150))}><CircleHelp />Mulai panduan penggunaan</CommandItem>
+            <CommandItem onSelect={run(() => void window.open(WOKWI_URL, "_blank", "noopener,noreferrer"))}><ExternalLink />Buka proyek Wokwi</CommandItem>
             <CommandItem onSelect={run(toggle)}>{theme === "dark" ? <Sun /> : <Moon />}{theme === "dark" ? "Pakai tema terang" : "Pakai tema gelap"}</CommandItem>
             {role === "guest"
               ? <CommandItem onSelect={go("/masuk")}><LogIn />Masuk</CommandItem>
