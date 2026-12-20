@@ -89,10 +89,9 @@ function renderHero() {
 }
 
 function renderLive() {
-  const el = $("live");
   const state = !S.latest ? "wait" : S.online ? "online" : "offline";
-  el.dataset.state = state;
-  $("liveText").textContent = state === "wait" ? "Menunggu data" : state === "online" ? `Langsung · ${ago(Date.now() - S.lastSeen)}` : `Offline · terakhir ${S.lastSeen ? ago(Date.now() - S.lastSeen) : "—"}`;
+  const text = state === "wait" ? "Menunggu data" : state === "online" ? `Langsung · ${ago(Date.now() - S.lastSeen)}` : `Offline · terakhir ${S.lastSeen ? ago(Date.now() - S.lastSeen) : "—"}`;
+  document.querySelectorAll(".live").forEach((el) => { el.dataset.state = state; el.querySelector(".live-text").textContent = text; });
   $("footText").textContent = S.src.mode === "demo" ? "Mode contoh: data buatan, bukan dari perangkat." : "Data diperbarui otomatis lewat Supabase Realtime.";
 }
 
@@ -163,6 +162,9 @@ async function loadRange() {
 }
 
 function renderEvents(events) {
+  const activeN = events.filter((e) => e.end === null).length;
+  $("alarmCount").textContent = activeN;
+  $("alarmCount").classList.toggle("hidden", activeN === 0);
   const ul = $("events");
   if (!events.length) { ul.innerHTML = `<li class="muted">Tidak ada peringatan pada rentang ini.</li>`; return; }
   ul.innerHTML = events.map((e) => {
@@ -245,7 +247,6 @@ $("csvBtn").addEventListener("click", () => {
 async function refreshAdmin() {
   const user = await S.src.auth.user();
   S.admin = user ? await S.src.auth.isAdmin() : false;
-  $("adminBtnText").textContent = S.admin ? "Admin" : "Masuk admin";
   $("loginForm").classList.toggle("hidden", !!user);
   $("cfgForm").classList.toggle("hidden", !user);
   if (user) {
@@ -255,7 +256,6 @@ async function refreshAdmin() {
     $("cfgOff").value = c.offline_minutes; $("cfgPhMin").value = c.ph_min; $("cfgPhMax").value = c.ph_max; $("cfgTurb").value = c.turbidity_max_ntu;
   }
 }
-$("adminBtn").addEventListener("click", async () => { await refreshAdmin(); $("adminDlg").showModal(); });
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault(); $("loginError").textContent = "";
   try { await S.src.auth.signIn($("loginEmail").value, $("loginPass").value); $("loginPass").value = ""; await refreshAdmin(); }
@@ -278,10 +278,31 @@ $("cfgForm").addEventListener("submit", async (e) => {
   } catch (err) { $("cfgError").textContent = err.message; }
 });
 
+// ---------- navigasi (sidebar) ----------
+const VIEWS = {
+  ringkasan: ["Ringkasan", "Kondisi waduk saat ini"],
+  riwayat: ["Riwayat", "Grafik dan pemakaian air"],
+  peringatan: ["Peringatan", "Alarm yang pernah dan sedang aktif"],
+  pengaturan: ["Pengaturan", "Ambang batas dan akun admin"],
+};
+function route() {
+  const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "ringkasan";
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("hidden", v.id !== `view-${name}`));
+  document.querySelectorAll("#nav a").forEach((a) => { if (a.dataset.view === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  $("viewTitle").textContent = VIEWS[name][0];
+  $("viewSub").textContent = VIEWS[name][1];
+  document.title = `${VIEWS[name][0]} · EcoSense Station`;
+  if (S.hoverT !== null) { S.hoverT = null; Object.values(charts ?? {}).forEach((c) => c.setCursor(null)); if (S.cfg) renderHero(); }
+  if (name === "pengaturan" && S.src) refreshAdmin();
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+
 // ---------- mulai ----------
 async function init() {
   reservoir = createReservoir($("reservoirWrap"));
   buildCharts();
+  route();
   const today = new Date().toISOString().slice(0, 10);
   $("toDate").value = today; $("toDate").max = today;
   $("fromDate").value = new Date(Date.now() - 7 * 86400e3).toISOString().slice(0, 10); $("fromDate").max = today;
@@ -310,7 +331,7 @@ async function init() {
   } catch (e) {
     $("errBanner").textContent = `Tidak bisa terhubung ke data: ${e.message}`;
     $("errBanner").classList.remove("hidden");
-    $("liveText").textContent = "Tidak terhubung";
+    document.querySelectorAll(".live-text").forEach((t) => (t.textContent = "Tidak terhubung"));
   }
 }
 init();
