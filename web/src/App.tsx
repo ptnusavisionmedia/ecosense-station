@@ -1,27 +1,37 @@
-import { lazy, Suspense } from "react"
+import { lazy, Suspense, type ReactNode } from "react"
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AppSidebar } from "@/components/app-sidebar"
+import { RequireRole } from "@/components/role-gate"
 import { LiveBadge } from "@/components/status"
+import { AuthProvider, useAuth } from "@/lib/auth"
 import { DashboardProvider, useDash } from "@/lib/dashboard"
 import { buildModel, levelState, pctOf } from "@/lib/model"
 import { fmt, fmtFull, nearestIndex } from "@/lib/util"
-import { useView, type View } from "@/hooks/use-hash"
-import { OverviewPage } from "@/pages/overview"
 import { AlertsPage } from "@/pages/alerts"
+import { AccountPage } from "@/pages/account"
+import { AuthPage } from "@/pages/auth"
+import { OverviewPage } from "@/pages/overview"
 import { SettingsPage } from "@/pages/settings"
+import LandingPage from "@/pages/landing"
 
-// ECharts hanya dimuat saat halaman Riwayat dibuka.
+// ECharts hanya dimuat saat halaman bergrafik dibuka.
 const HistoryPage = lazy(() => import("@/pages/history").then((m) => ({ default: m.HistoryPage })))
+const StatsPage = lazy(() => import("@/pages/stats").then((m) => ({ default: m.StatsPage })))
 
-const TITLES: Record<View, [string, string]> = {
+const TITLES: Record<string, [string, string]> = {
+  statistik: ["Statistik", "Ringkasan harian"],
   ringkasan: ["Ringkasan", "Kondisi waduk saat ini"],
   riwayat: ["Riwayat", "Grafik dan pemakaian air"],
   peringatan: ["Peringatan", "Alarm yang pernah dan sedang aktif"],
-  pengaturan: ["Pengaturan", "Ambang batas dan akun admin"],
+  akun: ["Akun", "Profil dan notifikasi Telegram"],
+  pengaturan: ["Pengaturan", "Ambang batas waduk"],
 }
+
+const Loading = ({ children = "Memuat…" }: { children?: ReactNode }) => <p className="text-muted-foreground">{children}</p>
 
 // Pill melayang saat kursor di grafik: waduk di halaman ini mungkin di luar layar.
 function HoverPill() {
@@ -39,33 +49,27 @@ function HoverPill() {
 }
 
 function Shell() {
-  const view = useView()
-  const { src, error, ready } = useDash()
-  const [title, sub] = TITLES[view]
+  const loc = useLocation()
+  const { role } = useAuth()
+  const { error, ready, src } = useDash()
+  const key = loc.pathname.split("/")[2] ?? ""
+  const [title, sub] = TITLES[key] ?? ["EcoSense Station", ""]
   return (
     <SidebarProvider>
-      <AppSidebar view={view} />
+      <AppSidebar />
       <SidebarInset>
         <header className="flex flex-wrap items-center gap-3 px-4 pt-4 md:px-6">
           <SidebarTrigger className="md:hidden" aria-label="Buka menu" />
           <h1 className="text-2xl font-bold">{title}</h1>
           <p className="text-muted-foreground max-sm:hidden">{sub}</p>
-          <LiveBadge className="ml-auto md:hidden" />
+          {role !== "guest" && <LiveBadge className="ml-auto md:hidden" />}
         </header>
         <main className="grid gap-4 px-4 py-4 md:px-6 md:pb-8">
           {src?.mode === "demo" && (
-            <Alert><AlertDescription>Mode contoh: data di bawah dibuat otomatis, bukan dari perangkat. Isi <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code> untuk memakai data Supabase.</AlertDescription></Alert>
+            <Alert><AlertDescription>Mode contoh: data dibuat otomatis, bukan dari perangkat, dan akun hanya simulasi. Isi <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code> untuk memakai Supabase.</AlertDescription></Alert>
           )}
           {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
-          {!ready && !error && <p className="text-muted-foreground">Menghubungkan…</p>}
-          {ready && view === "ringkasan" && <OverviewPage />}
-          {ready && view === "riwayat" && (
-            <Suspense fallback={<p className="text-muted-foreground">Memuat grafik…</p>}>
-              <HistoryPage />
-            </Suspense>
-          )}
-          {ready && view === "peringatan" && <AlertsPage />}
-          {ready && view === "pengaturan" && <SettingsPage />}
+          {!ready && !error ? <Loading>Menghubungkan…</Loading> : <Outlet />}
         </main>
       </SidebarInset>
       <HoverPill />
@@ -73,12 +77,46 @@ function Shell() {
   )
 }
 
-export default function App() {
+function AppRoutes() {
+  const { role, loading } = useAuth()
+  if (loading) return <div className="p-6"><Loading /></div>
+  // key=role: data monitoring dimuat ulang bersih saat masuk atau keluar.
   return (
-    <DashboardProvider>
-      <TooltipProvider>
-        <Shell />
-      </TooltipProvider>
+    <DashboardProvider key={role} enabled={role !== "guest"}>
+      <Shell />
     </DashboardProvider>
   )
+}
+
+const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={<Loading>Memuat grafik…</Loading>}>{children}</Suspense>
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <TooltipProvider>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/masuk" element={<AuthPage mode="login" />} />
+            <Route path="/daftar" element={<AuthPage mode="register" />} />
+            <Route path="/app" element={<AppRoutes />}>
+              <Route index element={<IndexRedirect />} />
+              <Route path="statistik" element={<Lazy><StatsPage /></Lazy>} />
+              <Route path="ringkasan" element={<RequireRole min="member"><OverviewPage /></RequireRole>} />
+              <Route path="riwayat" element={<RequireRole min="member"><Lazy><HistoryPage /></Lazy></RequireRole>} />
+              <Route path="peringatan" element={<RequireRole min="member"><AlertsPage /></RequireRole>} />
+              <Route path="akun" element={<RequireRole min="member"><AccountPage /></RequireRole>} />
+              <Route path="pengaturan" element={<RequireRole min="admin"><SettingsPage /></RequireRole>} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </TooltipProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  )
+}
+
+function IndexRedirect() {
+  const { role } = useAuth()
+  return <Navigate to={role === "guest" ? "statistik" : "ringkasan"} replace />
 }

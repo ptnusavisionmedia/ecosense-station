@@ -30,3 +30,21 @@ export const RANGE_MS: Record<Exclude<RangeKey, "custom">, number> = {
   "7d": 7 * 86400e3,
   "30d": 30 * 86400e3,
 }
+
+export type DayStat = {
+  day: string
+  n: number
+  waterAvg: number | null
+  waterMin: number | null
+  waterMax: number | null
+  phAvg: number | null
+  phMin: number | null
+  phMax: number | null
+  turbAvg: number | null
+  turbMax: number | null
+  tempAvg: number | null
+  rhAvg: number | null
+  usageL: number
+  alarmCount: number
+  reservoirCm: number | null
+}

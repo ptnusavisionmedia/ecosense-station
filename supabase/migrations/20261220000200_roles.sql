@@ -28,7 +28,7 @@ returns table (
   ph_avg real, ph_min real, ph_max real,
   turb_avg real, turb_max real,
   temp_avg real, rh_avg real,
-  usage_l real, alarm_count integer
+  usage_l real, alarm_count integer, reservoir_cm real
 )
 language sql stable security definer set search_path = ''
 as $$
@@ -53,7 +53,8 @@ as $$
          coalesce(sum(case when r.prev_vol is null or r.volume_l is null then 0
                            when r.volume_l >= r.prev_vol then r.volume_l - r.prev_vol
                            else r.volume_l end), 0)::real,
-         coalesce(max(a.c), 0)
+         coalesce(max(a.c), 0),
+         (select c.reservoir_height_cm from public.station_config c where c.id = 1)
   from r left join a on a.day = r.day
   group by r.day
   order by r.day

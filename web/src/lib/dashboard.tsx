@@ -33,7 +33,8 @@ export const useDash = () => {
   return v
 }
 
-export function DashboardProvider({ children }: { children: ReactNode }) {
+// enabled=false (tamu): tidak memuat data monitoring sama sekali (RLS menolaknya).
+export function DashboardProvider({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
   const [src, setSrc] = useState<Source | null>(null)
   const [cfg, setCfg] = useState<Cfg>(DEFAULT_CFG)
   const [ready, setReady] = useState(false)
@@ -62,6 +63,10 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         const s = await createSource()
         if (dead) return
         setSrc(s)
+        if (!enabled) {
+          setReady(true)
+          return
+        }
         const c = await s.getConfig()
         const { reading, state } = await s.getLatest()
         if (dead) return
@@ -91,6 +96,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       dead = true
       off?.()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Detak 5 detik: status offline dan teks "x detik lalu".
@@ -101,7 +107,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
   // Muat riwayat tiap rentang berubah.
   useEffect(() => {
-    if (!src) return
+    if (!src || !enabled) return
     let dead = false
     setLoadingRows(true)
     Promise.all([src.getHistory(win.from, win.to), src.getUsage(win.from, win.to), src.getEvents(Math.min(win.from, Date.now() - 30 * 86400e3))])

@@ -29,8 +29,8 @@ Jalankan dari folder repo. Perintah memakai `npx supabase` jadi tidak perlu inst
    ```powershell
    curl "https://api.telegram.org/botTOKEN/setWebhook" --data-urlencode "url=https://PROJECT_REF.supabase.co/functions/v1/telegram" --data-urlencode "secret_token=TELEGRAM_WEBHOOK_SECRET"
    ```
-6. Matikan pendaftaran umum: Dashboard > Authentication > Sign In / Providers > matikan **Allow new users to sign up**.
-7. Buat admin: Authentication > Users > **Add user** (email dan password), lalu di SQL Editor:
+6. Pendaftaran umum **dibiarkan nyala** (member mendaftar sendiri). Pastikan **Confirm email** nyala di Authentication > Sign In / Providers > Email. Isi **Site URL** dan **Redirect URLs** (Authentication > URL Configuration) dengan alamat Vercel Anda, misalnya `https://nama-anda.vercel.app` dan `https://nama-anda.vercel.app/masuk`, supaya tautan konfirmasi mengarah ke situs Anda. Untuk dipakai sungguhan, atur SMTP sendiri (Authentication > SMTP) karena email bawaan Supabase dibatasi.
+7. Buat admin (akun biasa yang didaftarkan lewat dashboard Supabase, bukan lewat halaman daftar): Authentication > Users > **Add user** (email dan password), lalu di SQL Editor:
    ```sql
    insert into public.admins (user_id) select id from auth.users where email = 'EMAIL_ADMIN';
    ```
@@ -44,7 +44,7 @@ Jalankan dari folder repo. Perintah memakai `npx supabase` jadi tidak perlu inst
        headers := jsonb_build_object('x-watchdog-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'watchdog_secret'))
      ) $$);
    ```
-9. Salin `web/.env.example` menjadi `web/.env.local`, isi `VITE_SUPABASE_URL` (Project URL) dan `VITE_SUPABASE_ANON_KEY` (anon key) dari Project Settings > API. Jangan memakai `service_role`. Nilai yang sama diisi di Vercel > Settings > Environment Variables.
+9. Salin `web/.env.example` menjadi `web/.env.local`, isi `VITE_SUPABASE_URL` (Project URL) dan `VITE_SUPABASE_ANON_KEY` (anon key) dari Project Settings > API. Jangan memakai `service_role`. Isi juga `VITE_TELEGRAM_BOT` dengan nama pengguna bot (tanpa @). Nilai yang sama diisi di Vercel > Settings > Environment Variables.
 10. Isi `SUPABASE_INGEST_URL` dan `DEVICE_API_KEY` di sketch Wokwi.
 
 ## Batas paket gratis
@@ -59,7 +59,7 @@ Jalankan dari folder repo. Perintah memakai `npx supabase` jadi tidak perlu inst
 npm test
 ```
 
-Tes logika alarm, validasi, dan pemakaian air. Function sendiri (Deno) belum diuji di lokal; uji dengan curl setelah deploy:
+Tes logika alarm, validasi, pemakaian air, dan kode tautan Telegram, ditambah tes RLS/RPC di Postgres lokal (PGlite) untuk tiga tingkat akses. Function sendiri (Deno) belum diuji di lokal; uji dengan curl setelah deploy:
 
 ```powershell
 curl -X POST https://PROJECT_REF.supabase.co/functions/v1/ingest -H "x-api-key: DEVICE_API_KEY" -H "content-type: application/json" -d "{\"deviceId\":\"ecosense-01\",\"waterHeightCm\":120,\"ph\":7.1,\"turbidityNtu\":10}"

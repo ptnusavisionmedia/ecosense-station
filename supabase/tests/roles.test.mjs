@@ -75,7 +75,7 @@ test("tamu: get_public_stats hanya agregat harian, tanpa baris mentah", async ()
   assert.ok(!x.e, x.e)
   const rows = x.r.rows
   assert.ok(rows.length >= 3 && rows.length <= 5, `hari=${rows.length}`)
-  assert.deepEqual(Object.keys(rows[0]).sort(), ["alarm_count", "day", "n", "ph_avg", "ph_max", "ph_min", "rh_avg", "temp_avg", "turb_avg", "turb_max", "usage_l", "water_avg", "water_max", "water_min"].sort())
+  assert.deepEqual(Object.keys(rows[0]).sort(), ["alarm_count", "day", "n", "ph_avg", "ph_max", "ph_min", "reservoir_cm", "rh_avg", "temp_avg", "turb_avg", "turb_max", "usage_l", "water_avg", "water_max", "water_min"].sort())
   assert.ok(rows.every((r) => r.n > 1), "tiap baris adalah ringkasan banyak titik")
   assert.ok(rows.reduce((s, r) => s + r.alarm_count, 0) === 2, "jumlah alarm cocok dengan alarm_events")
   const usage = rows.reduce((s, r) => s + r.usage_l, 0)

@@ -15,12 +15,15 @@ Pengguna utama adalah pengelola waduk/tandon dan siapa pun yang diberi link. Sat
 
 ## Peran
 
-- Publik: hanya melihat, tanpa login.
-- Admin: login email/password, mengubah ambang batas dan tinggi waduk.
+- **Tamu** (masuk tanpa login): hanya statistik harian. Tidak melihat monitoring langsung.
+- **Member** (daftar dengan email, wajib konfirmasi): monitoring langsung, riwayat detail dan CSV, peringatan, tautan Telegram.
+- **Admin** (ditetapkan pengelola): semua fitur member, plus mengubah ambang batas.
+
+Pembatasan ditegakkan di database (RLS), bukan hanya disembunyikan di tampilan.
 
 ## Arsitektur
 
-Vercel (web statis) → Supabase (Postgres, Realtime, Auth, Edge Functions) → Telegram. Tidak ada server yang harus selalu menyala.
+Vercel (React + Vite) → Supabase (Postgres, Realtime, Auth, Edge Functions) → Telegram. Tidak ada server yang harus selalu menyala.
 Detail di `README.md` dan `supabase/README.md`.
 
 ## Tampilan

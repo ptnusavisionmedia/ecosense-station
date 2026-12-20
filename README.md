@@ -27,18 +27,33 @@ npm run web
 ```
 
 Buka `http://127.0.0.1:5173/`. Selama `VITE_SUPABASE_URL` kosong, dashboard memakai data contoh.
-Skenario lain: `?demo=low`, `?demo=full`, `?demo=overflow`, `?demo=turbid`, `?demo=offline`.
+Skenario waduk lain (untuk akun member): `?demo=low`, `?demo=full`, `?demo=overflow`, `?demo=turbid`, `?demo=offline`.
 
 ## Pasang sungguhan
 
 1. Siapkan Supabase: ikuti [supabase/README.md](supabase/README.md).
 2. Tempel `wokwi/sketch.ino` ke proyek Wokwi, isi URL dan key, lalu tekan Play.
-3. Deploy ke Vercel: impor repo ini. `vercel.json` sudah berisi perintah build (`web/` dibangun dengan Vite, hasilnya `web/dist`). Isi dua variabel lingkungan di Vercel: `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` (lihat `web/.env.example`).
+3. Deploy ke Vercel: impor repo ini. `vercel.json` sudah berisi perintah build (`web/` dibangun dengan Vite, hasilnya `web/dist`). Isi variabel lingkungan di Vercel: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, dan `VITE_TELEGRAM_BOT` (lihat `web/.env.example`). Rewrite ke `index.html` untuk rute SPA sudah ada di `vercel.json`.
 
-## Peran pengguna
+## Tiga tingkat akses
 
-- **Publik**: membuka link dan melihat semua data, tanpa login.
-- **Admin**: masuk lewat tombol di pojok kanan atas untuk mengubah tinggi waduk, batas air rendah/tinggi, rentang pH, batas kekeruhan, dan batas offline. Akun admin dibuat dari Dashboard Supabase.
+| | Tamu (tanpa login) | Member (terdaftar) | Admin |
+| --- | --- | --- | --- |
+| Statistik harian (rata-rata, terendah, tertinggi, pemakaian air, jumlah peringatan) | ya | ya | ya |
+| Waduk langsung, nilai terkini, status online | tidak | ya | ya |
+| Riwayat detail, tabel, CSV | tidak | ya | ya |
+| Daftar peringatan | tidak | ya | ya |
+| Tautkan Telegram dan terima notifikasi | tidak | ya | ya |
+| Ubah ambang batas waduk | tidak | tidak | ya |
+
+- **Tamu** memilih "Masuk tanpa login" di halaman masuk. Database tidak mengizinkan tamu membaca data mentah sama sekali; hanya fungsi `get_public_stats` (agregat per hari).
+- **Member** mendaftar dengan email dan password lalu mengonfirmasi email. Akun hanya aktif setelah konfirmasi.
+- **Admin** dibuat dari Dashboard Supabase (lihat `supabase/README.md`). Tidak bisa didapat lewat pendaftaran.
+- **Telegram** ditautkan per akun: menu Akun > Buat kode, lalu kirim `/start KODE` ke bot. Kode berlaku 10 menit dan sekali pakai.
+
+Halaman: `/` landing, `/masuk`, `/daftar`, `/app/statistik`, `/app/ringkasan`, `/app/riwayat`, `/app/peringatan`, `/app/akun`, `/app/pengaturan`.
+
+Mode contoh (tanpa Supabase) mensimulasikan akun: email berawalan `admin` menjadi admin, email lain menjadi member, password bebas.
 
 ## Tes
 
