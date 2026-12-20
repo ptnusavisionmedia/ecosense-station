@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test supabase/tests/",
-    "web": "python -m http.server 5173 --directory web"
+    "web": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "web:install": "npm --prefix web install"
   }
 }

@@ -1,0 +1,21 @@
+/* Animasi waduk. Warna lewat variabel --rv-* (didefinisikan di index.css). */
+.rv-water { transition: transform 1.4s cubic-bezier(.3, .7, .2, 1); }
+.rv-wave { animation: rv-wave 6s linear infinite; }
+.rv-wave2 { animation: rv-wave 9s linear infinite reverse; opacity: .55; }
+@keyframes rv-wave { to { transform: translateX(-160px); } }
+.rv-flow { stroke-dasharray: 8 10; animation: rv-flow 1s linear infinite; }
+@keyframes rv-flow { to { stroke-dashoffset: -18; } }
+.rv-spill { stroke-dasharray: 6 8; animation: rv-fall .7s linear infinite; }
+@keyframes rv-fall { to { stroke-dashoffset: -14; } }
+.rv-particle { animation: rv-drift 7s ease-in-out infinite alternate; }
+@keyframes rv-drift { from { transform: translate(0, 0); } to { transform: translate(14px, -10px); } }
+.rv-beam { stroke-dasharray: 3 5; animation: rv-beam 1.2s linear infinite; }
+@keyframes rv-beam { to { stroke-dashoffset: -16; } }
+.rv-label { fill: var(--rv-ink2); font: 600 12px var(--font-sans); paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
+.rv-label-strong { fill: var(--rv-ink); font: 700 13px var(--font-sans); }
+.rv-offline svg { filter: grayscale(.85); opacity: .75; }
+.rv-offline .rv-wave, .rv-offline .rv-wave2, .rv-offline .rv-flow, .rv-offline .rv-spill, .rv-offline .rv-particle, .rv-offline .rv-beam { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .rv-wave, .rv-wave2, .rv-flow, .rv-spill, .rv-particle, .rv-beam { animation: none; }
+  .rv-water { transition-duration: .01ms; }
+}

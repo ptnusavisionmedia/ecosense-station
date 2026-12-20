@@ -12,7 +12,7 @@ ESP32 / Wokwi --HTTPS--> Supabase (Postgres + Edge Functions) --Realtime--> web 
 
 | Folder | Isi |
 | --- | --- |
-| `web/` | Dashboard statis (HTML/CSS/JS, tanpa build). Dihosting di Vercel. |
+| `web/` | Dashboard: Vite + React + TypeScript, [shadcn/ui](https://ui.shadcn.com) + Tailwind, grafik [Apache ECharts](https://echarts.apache.org). Dihosting di Vercel. |
 | `supabase/` | Skema database, Edge Function `ingest` / `telegram` / `watchdog`, dan tes. Lihat [supabase/README.md](supabase/README.md). |
 | `wokwi/` | Sketch dan diagram simulasi. Lihat [wokwi/README.md](wokwi/README.md). |
 | `firmware/esp32-wifi/` | Firmware untuk ESP32 fisik (masih memakai API backend lama). |
@@ -22,17 +22,18 @@ ESP32 / Wokwi --HTTPS--> Supabase (Postgres + Edge Functions) --Realtime--> web 
 ## Coba dashboard sekarang (tanpa Supabase)
 
 ```powershell
+npm run web:install
 npm run web
 ```
 
-Buka `http://127.0.0.1:5173/`. Selama `web/js/config.js` kosong, dashboard memakai data contoh.
+Buka `http://127.0.0.1:5173/`. Selama `VITE_SUPABASE_URL` kosong, dashboard memakai data contoh.
 Skenario lain: `?demo=low`, `?demo=full`, `?demo=overflow`, `?demo=turbid`, `?demo=offline`.
 
 ## Pasang sungguhan
 
 1. Siapkan Supabase: ikuti [supabase/README.md](supabase/README.md).
 2. Tempel `wokwi/sketch.ino` ke proyek Wokwi, isi URL dan key, lalu tekan Play.
-3. Deploy ke Vercel: impor repo ini, biarkan pengaturan bawaan. `vercel.json` sudah menunjuk ke folder `web/`.
+3. Deploy ke Vercel: impor repo ini. `vercel.json` sudah berisi perintah build (`web/` dibangun dengan Vite, hasilnya `web/dist`). Isi dua variabel lingkungan di Vercel: `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` (lihat `web/.env.example`).
 
 ## Peran pengguna
 

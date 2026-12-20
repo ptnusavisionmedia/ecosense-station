@@ -44,7 +44,7 @@ Jalankan dari folder repo. Perintah memakai `npx supabase` jadi tidak perlu inst
        headers := jsonb_build_object('x-watchdog-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'watchdog_secret'))
      ) $$);
    ```
-9. Isi `web/js/config.js` dengan **Project URL** dan **anon key** (Project Settings > API). Jangan memakai `service_role`.
+9. Salin `web/.env.example` menjadi `web/.env.local`, isi `VITE_SUPABASE_URL` (Project URL) dan `VITE_SUPABASE_ANON_KEY` (anon key) dari Project Settings > API. Jangan memakai `service_role`. Nilai yang sama diisi di Vercel > Settings > Environment Variables.
 10. Isi `SUPABASE_INGEST_URL` dan `DEVICE_API_KEY` di sketch Wokwi.
 
 ## Batas paket gratis

@@ -1,8 +1,8 @@
 // Sumber data. Dua implementasi dengan antarmuka sama:
 //  - live: Supabase (RPC + realtime + auth admin)
 //  - demo: data buatan, dipakai kalau config.js belum diisi (atau ?demo=...)
-import { SUPABASE_URL, SUPABASE_ANON_KEY, DEVICE_ID } from "./config.js";
-import { usageFromVolumes } from "./util.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, DEVICE_ID } from "./config";
+import { usageFromVolumes } from "./util";
 
 export const DEFAULT_CFG = { reservoir_height_cm: 400, low_water_cm: 15, high_water_cm: 360, ph_min: 6.5, ph_max: 8.5, turbidity_max_ntu: 50, offline_minutes: 5 };
 
@@ -20,7 +20,7 @@ export async function createSource() {
 }
 
 async function createLive() {
-  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+  const { createClient } = await import("@supabase/supabase-js");
   const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const must = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
   const iso = (ms) => new Date(ms).toISOString();
@@ -147,7 +147,7 @@ function createDemo(scenario) {
     auth: {
       async user() { return null; },
       async isAdmin() { return false; },
-      async signIn() { throw new Error("Mode contoh: isi config.js untuk login admin."); },
+      async signIn() { throw new Error("Mode contoh: isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY untuk login admin."); },
       async signOut() {},
       async saveConfig(c) { cfg = { ...cfg, ...c }; },
     },
