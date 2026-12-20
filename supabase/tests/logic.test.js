@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   parseReading, computeAlarms, diffAlarms, usageFromVolumes, isOnline,
-  alarmMessage, statusMessage, historyMessage, ValidationError, DEFAULT_CONFIG, parseStartCode,
+  alarmMessage, statusMessage, historyMessage, ValidationError, DEFAULT_CONFIG, parseStartCode, normalizeCommand,
 } from "../functions/_shared/logic.js";
 
 const base = { deviceId: "ecosense-01", waterHeightCm: 100, ph: 7, turbidityNtu: 10 };
@@ -75,6 +75,16 @@ test("pesan: teks Indonesia tanpa crash untuk data kosong/null", () => {
   assert.match(s, /pH: n\/a/);
   assert.match(historyMessage([]), /Belum ada data/);
   assert.match(historyMessage([{ water_height_cm: 10, ph: null }]), /pH: belum ada data valid/);
+});
+
+test("normalizeCommand: tombol bot lama, perintah slash, dan teks biasa", () => {
+  assert.equal(normalizeCommand("📊 Status"), "/status");
+  assert.equal(normalizeCommand("📈 Histori 24 Jam"), "/histori");
+  assert.equal(normalizeCommand("❓ Bantuan"), "/bantuan");
+  assert.equal(normalizeCommand("🔕 Berhenti Notifikasi"), "/stop");
+  assert.equal(normalizeCommand("/status@Ecosense1_bot"), "/status@Ecosense1_bot");
+  assert.equal(normalizeCommand("halo apa kabar"), null);
+  assert.equal(normalizeCommand(undefined), null);
 });
 
 test("parseStartCode: kode dari tautan t.me, tanpa kode, dan input aneh", () => {

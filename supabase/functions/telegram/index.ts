@@ -1,7 +1,7 @@
 // Webhook bot Telegram. Chat hanya menerima notifikasi dan data setelah
 // ditautkan ke akun dashboard lewat kode sekali pakai: /start KODE.
 import { admin, json, loadConfig, safeEqual, sendMessage } from "../_shared/db.ts";
-import { historyMessage, isOnline, parseStartCode, statusMessage } from "../_shared/logic.js";
+import { historyMessage, isOnline, normalizeCommand, parseStartCode, statusMessage } from "../_shared/logic.js";
 
 const DEVICE_ID = Deno.env.get("DEVICE_ID") ?? "ecosense-01";
 const HELP = [
@@ -27,8 +27,8 @@ Deno.serve(async (req) => {
   const update = await req.json().catch(() => null);
   const msg = update?.message;
   const chatId = msg?.chat?.id;
-  const text = (msg?.text ?? "").trim();
-  if (!chatId || !text.startsWith("/")) return json({ ok: true });
+  const text = normalizeCommand(msg?.text);
+  if (!chatId || !text) return json({ ok: true });
 
   const allowed = (Deno.env.get("TELEGRAM_ALLOWED_CHAT_IDS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   if (allowed.length && !allowed.includes(String(chatId))) {

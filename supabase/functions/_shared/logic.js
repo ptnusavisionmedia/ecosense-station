@@ -158,6 +158,16 @@ export function usageFromVolumes(volumes) {
   return total;
 }
 
+// Teks tombol keyboard bot lama ("📊 Status", "📈 Histori 24 Jam", ...) -> perintah.
+// Teks lain yang tidak diawali "/" dan bukan tombol dikembalikan null (diabaikan).
+const BUTTON_COMMANDS = { "status": "/status", "histori 24 jam": "/histori", "histori": "/histori", "bantuan": "/bantuan", "berhenti notifikasi": "/stop" };
+export function normalizeCommand(text) {
+  const t = String(text ?? "").trim();
+  if (t.startsWith("/")) return t;
+  const label = t.replace(/^[^\p{L}\p{N}]+/u, "").trim().toLowerCase();
+  return BUTTON_COMMANDS[label] ?? null;
+}
+
 // "/start ABC123", "/start@NamaBot abc123" -> "ABC123"; tanpa kode -> null.
 export function parseStartCode(text) {
   const m = /^\/start(?:@\w+)?\s+([A-Za-z0-9]{6,16})\s*$/.exec(String(text ?? "").trim());
