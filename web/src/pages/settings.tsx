@@ -43,14 +43,14 @@ export function SettingsPage() {
   }
 
   return (
-    <Card className="max-w-2xl">
+    <Card className="w-full">
       <CardHeader>
         <CardTitle>Ambang batas waduk</CardTitle>
         <CardDescription>Dipakai untuk menandai air rendah atau tinggi, pH, kekeruhan, dan perangkat offline. Masuk sebagai {user?.email}.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={save} className="grid gap-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {FIELDS.map((f) => (
               <div key={f.key} className="grid gap-1.5">
                 <Label htmlFor={f.key}>{f.label}</Label>

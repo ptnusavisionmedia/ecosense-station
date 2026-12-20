@@ -15,7 +15,7 @@ export function RequireRole({ min, children }: { min: "member" | "admin"; childr
   if (min === "member" ? role !== "guest" : role === "admin") return <>{children}</>
   if (role === "guest") {
     return (
-      <Card className="max-w-xl">
+      <Card className="mx-auto w-full max-w-xl">
         <CardHeader>
           <Mascot decorative className="w-32" />
           <CardTitle className="mt-2">Fitur untuk akun terdaftar</CardTitle>
@@ -32,7 +32,7 @@ export function RequireRole({ min, children }: { min: "member" | "admin"; childr
     )
   }
   return (
-    <Alert variant="destructive" className="max-w-xl">
+    <Alert variant="destructive" className="mx-auto w-full max-w-xl">
       <ShieldAlert aria-hidden="true" />
       <AlertDescription>Halaman ini khusus admin. Akun Anda terdaftar sebagai member.</AlertDescription>
     </Alert>

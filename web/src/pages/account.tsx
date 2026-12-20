@@ -59,7 +59,7 @@ export function AccountPage() {
   const mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`
 
   return (
-    <div className="grid max-w-2xl gap-4">
+    <div className="mx-auto grid w-full max-w-2xl gap-4">
       <Card>
         <CardHeader>
           <CardTitle>Akun</CardTitle>
